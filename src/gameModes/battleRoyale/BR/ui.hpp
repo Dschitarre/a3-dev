@@ -257,6 +257,14 @@ class CfgNotifications {
         duration = 4;
         priority = 2;
     };
+    class brBombing {
+        title = "Bombing Zone";
+        iconPicture = "\A3\ui_f\data\map\markers\military\warning_CA.paa";
+        description = "%1";
+        color[] = {1, 0.3, 0.2, 1};
+        duration = 6;
+        priority = 3;
+    };
     class brAirdrop {
         title = "Supply Drop";
         iconPicture = "\A3\ui_f\data\map\markers\military\box_CA.paa";

@@ -17,7 +17,8 @@ GG_fnc_initServer = {
     GG_var_loadout = getUnitLoadout (((playableUnits select {!isPlayer _x}) + playableUnits) select 0);
     publicVariable "GG_var_loadout";
 
-    GG_var_weaponList = call GG_fnc_buildLadder;
+    GG_var_ladder = call GG_fnc_buildLadder;
+    GG_var_weaponList = [GG_var_ladder] call GG_fnc_rollOptics;
     publicVariable "GG_var_weaponList";
 
     call GG_fnc_initTeamsServer;

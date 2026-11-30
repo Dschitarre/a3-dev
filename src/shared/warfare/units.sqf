@@ -98,6 +98,7 @@ SC_fnc_entityKilled = {
     params ["_unit", "_killer", "_instigator", "_useEffects"];
 
     if (_unit isKindOf "CAManBase") then {
+        _unit setVariable ["SC_var_killedAt", time];
         [_unit, "deaths"] call SC_fnc_addRoundStat;
 
         // an AI killer in the round statistics (a player's kill and its XP are counted by the killfeed hook,

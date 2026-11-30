@@ -55,6 +55,12 @@ class airdrops {
     texts[] = {"Disabled", "Enabled"};
     default = 1;
 };
+class bombingZones {
+    title = "Bombing Zones";
+    values[] = {0, 1};
+    texts[] = {"Disabled", "Enabled"};
+    default = 1;
+};
 CMN_PARAM_WEATHER
 CMN_PARAM_START_TIME
 CMN_PARAM_TIME_MULTIPLIER_DAY(1)

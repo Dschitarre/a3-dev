@@ -19,7 +19,8 @@ SC_fnc_getItemType = {
     _type
 };
 
-// the magazines of all muzzles of a weapon (config order)
+// the magazines of all muzzles of a weapon (config order); with CUP classes (usesCupClasses) only the CUP magazines of
+// a muzzle that has any: CUP weapons also take the 2035 STANAG, UGL flare and MAAWS magazines
 SC_fnc_getWeaponMagazines = {
     params ["_weapon"];
 
@@ -27,7 +28,14 @@ SC_fnc_getWeaponMagazines = {
     private _magazines = [];
 
     {
-        _magazines append (getArray ((if (_x == "this") then {_cfgWeapon} else {_cfgWeapon >> _x}) >> "magazines"));
+        private _muzzleMagazines = getArray ((if (_x == "this") then {_cfgWeapon} else {_cfgWeapon >> _x}) >> "magazines");
+
+        if SC_var_wgUsesCupClasses then {
+            private _cupMagazines = _muzzleMagazines select {(toLowerANSI (_x select [0, 4])) == "cup_"};
+            if (_cupMagazines isNotEqualTo []) then {_muzzleMagazines = _cupMagazines};
+        };
+
+        _magazines append _muzzleMagazines;
     } forEach (getArray (_cfgWeapon >> "muzzles"));
 
     _magazines

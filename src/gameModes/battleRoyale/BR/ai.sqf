@@ -281,6 +281,7 @@ BR_fnc_aiTick = {
 
     if ((_unit getVariable ["BR_var_aiState", ""]) in ["aboard", "falling"]) exitWith {};
     if ([_unit] call BR_fnc_aiReviveBusy) exitWith {};
+    if ([_unit] call BR_fnc_aiBombingEscape) exitWith {};
 
     if (!isNull objectParent _unit) exitWith {
         [_unit] call BR_fnc_aiRideTick;

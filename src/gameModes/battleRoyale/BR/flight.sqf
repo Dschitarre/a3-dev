@@ -54,14 +54,15 @@ BR_var_aiDropMateSpread = 6; // team mates land this far apart
 BR_var_aiOpenHeight = 160; // an AI's parachute opens at this height, or earlier to glide to its drop spot:
 BR_var_aiSinkRate = 3.3; // ... m/s the canopy sinks by itself (measured; used for planning only) ...
 BR_var_aiGlideSpeed = 12; // ... and m/s forward, as a player holding forward
-BR_var_aiTurnRate = 30; // degrees per second the canopy turns at most ...
-BR_var_aiTurnDeadband = 3; // ... and not at all while the drop spot lies within this many degrees of its heading
+BR_var_aiTurnRate = 12; // degrees per second the canopy turns at most (a calm, steady turn) ...
+BR_var_aiTurnDeadband = 6; // ... and not at all while the drop spot lies within this many degrees of its heading
 BR_var_aiBrakeShare = 0.5; // a canopy that would overshoot slows down to this share of the speed at most
 BR_var_aiGlideLandHeight = 6; // m: below this the parachute lands by itself
 BR_var_aiSteerInterval = 0.5;
 BR_var_aiChuteSeparation = 50; // m: an AI canopy steers away from other canopies this close (BR_fnc_aiGlideFrame) ...
 BR_var_aiChuteAvoidWeight = 3; // ... the closer, the more: up to this many times the pull to its drop spot ...
-BR_var_aiChuteAvoidInterval = 0.25; // ... neighbours looked up this often (s)
+BR_var_aiChuteAvoidInterval = 0.25; // ... neighbours looked up this often (s); each look-up moves the way away from
+BR_var_aiChuteAvoidSmoothing = 0.15; // them only by this share towards the new one (no zigzag)
 BR_var_aiFlareHeight = 25; // m: below this an AI canopy flies at most ...
 BR_var_aiFlareSpeed = 3; // ... this fast (m/s)
 BR_var_flightTimeoutShare = 1.5; // forced jump at the latest after this share of the planned flight time
@@ -886,7 +887,11 @@ BR_fnc_aiGlideFrame = {
                 };
             } forEach (_parachute nearEntities [["ParachuteBase"], BR_var_aiChuteSeparation]);
 
-            _parachute setVariable ["BR_var_aiAvoid", [_avoid select 0, _avoid select 1]];
+            private _oldAvoid = _parachute getVariable ["BR_var_aiAvoid", [0, 0]];
+            _parachute setVariable ["BR_var_aiAvoid", [
+                (_oldAvoid select 0) + ((_avoid select 0) - (_oldAvoid select 0)) * BR_var_aiChuteAvoidSmoothing,
+                (_oldAvoid select 1) + ((_avoid select 1) - (_oldAvoid select 1)) * BR_var_aiChuteAvoidSmoothing
+            ]];
         } forEach BR_var_aiGlideChutes;
     };
 

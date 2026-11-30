@@ -41,6 +41,9 @@ BR_var_limitMessage = "%1 heal only up to %2"; // a use refused above the item's
 BR_var_healthyMessage = "You are not injured"; // ... a medikit at full health as well
 BR_var_selfTreatMessage = "Use first aid kits and medikits by double-click in the inventory";
 BR_var_itemMessageTime = 3; // s a message stays in the inventory before it fades
+// the player's progress bar while an item is used (on foot and in vehicles), in grid cells below the screen middle
+BR_var_itemProgressBox = [15, 17.2, 10, 1.1]; // x, y, width, height of the panel (the centered 40 x 25 grid)
+BR_var_itemProgressPadding = 0.15;
 BR_var_blockedHealActions = ["HealSoldierSelf"]; // engine actions of the player blocked (BR_fnc_onUiAction)
 BR_var_vehicleGearWait = 1; // s: the inventory a vehicle's "Gear" action opens has this long to open
 
@@ -66,8 +69,10 @@ BR_var_itemInfoFormat = " [%1]";
 BR_var_itemInfoSeparator = " | ";
 // ItemInfo type of wearables by their base class, for items whose ItemInfo has no type (an addon's own base class)
 BR_var_wearableBases = [["HelmetBase", 605], ["Vest_Camo_Base", 701], ["Vest_NoCamo_Base", 701], ["Uniform_Base", 801]];
-// slot pictures of RscDisplayInventory whose tooltip shows the suffix: headgear, uniform, vest, backpack
-BR_var_gearSlots = [[6240, {headgear player}], [6331, {uniform player}], [6381, {vest player}], [6191, {backpack player}]];
+// slot pictures of RscDisplayInventory (and the tab buttons over them, -1 = none) that show the worn item's armor and
+// space: headgear, uniform, vest, backpack
+BR_var_gearSlots = [[6240, -1, {headgear player}], [6331, 6332, {uniform player}], [6381, 6382, {vest player}], [6191, 6192, {backpack player}]];
+BR_var_slotLabelFormat = "<t size='0.75' shadow='2' align='left'>%1</t>"; // the armor and space written on a slot, one per line
 BR_var_itemSuffixes = createHashMap; // class (lower case) -> suffix, "" for other items
 BR_var_rowDataClasses = createHashMap; // lbData (lower case) -> its class, "" if it is none (backpack rows)
 BR_var_rowTextClasses = createHashMap; // row text (lower case) -> class, for rows without a class in lbData
@@ -227,7 +232,6 @@ BR_fnc_runItemUse = {
     params ["_unit", "_class", "_duration"];
 
     private _startPos = getPosATL _unit;
-    private _startDamage = damage _unit;
     private _parent = objectParent _unit;
     private _log = hasInterface && {_unit isEqualTo player};
 
@@ -247,6 +251,7 @@ BR_fnc_runItemUse = {
 
     if (_log) then {
         diag_log format ["BR items: use %1 started (%2 s, damage %3, %4)", _class, _duration, damage _unit, ["in vehicle", "on foot"] select _onFoot];
+        [_class, _duration] spawn BR_fnc_itemProgress;
     };
 
     private _end = time + _duration;
@@ -264,7 +269,6 @@ BR_fnc_runItemUse = {
             case (_interrupted isEqualTo true): {"interrupted"};
             case (_onFoot && {_unit distance _startPos > BR_var_bandageMoveLimit}): {"moved"};
             case (objectParent _unit isNotEqualTo _parent): {"vehicle change"};
-            case (damage _unit > _startDamage + 0.001): {"damage rose"};
             default {""};
         };
 
@@ -295,6 +299,60 @@ BR_fnc_runItemUse = {
 
     _unit setVariable ["BR_var_aiDestination", []];
     _unit setVariable ["BR_var_bandaging", false];
+};
+
+/*
+    Scheduled, the player: a bar filling up over the use's duration with the item's name, on foot and in vehicles; it
+    goes when the use ends (completed or cancelled). A panel in the HUD background like the other screen texts.
+*/
+BR_fnc_itemProgress = {
+    params ["_class", "_duration"];
+
+    disableSerialization;
+
+    private _layer = ["BR_itemProgress"] call BIS_fnc_rscLayer;
+    _layer cutRsc ["RscTitleDisplayEmpty", "PLAIN", 0, false];
+    private _display = uiNamespace getVariable ["RscTitleDisplayEmpty", displayNull];
+
+    if (isNull _display) exitWith {};
+
+    (_display displayCtrl 1202) ctrlShow false; // the vignette of RscDisplayEmpty
+
+    (call UI_fnc_gridCell) params ["_cellW", "_cellH"];
+    BR_var_itemProgressBox params ["_x", "_y", "_w", "_h"];
+
+    private _left = (safeZoneX + (safeZoneW - 40 * _cellW) / 2) + _x * _cellW;
+    private _top = (safeZoneY + (safeZoneH - 25 * _cellH) / 2) + _y * _cellH;
+    private _padW = BR_var_itemProgressPadding * _cellW;
+    private _padH = BR_var_itemProgressPadding * _cellH;
+    private _innerW = _w * _cellW - 2 * _padW;
+
+    private _panel = _display ctrlCreate ["RscText", -1];
+    _panel ctrlSetPosition [_left, _top, _w * _cellW, _h * _cellH];
+    _panel ctrlSetBackgroundColor (["hudPanel"] call UI_fnc_color);
+    _panel ctrlCommit 0;
+
+    private _fill = _display ctrlCreate ["RscText", -1];
+    _fill ctrlSetPosition [_left + _padW, _top + _padH, 0, _h * _cellH - 2 * _padH];
+    _fill ctrlSetBackgroundColor (["health"] call UI_fnc_color);
+    _fill ctrlCommit 0;
+
+    private _text = _display ctrlCreate ["RscStructuredText", -1];
+    _text ctrlSetPosition [_left, _top + _padH, _w * _cellW, _h * _cellH - 2 * _padH];
+    _text ctrlSetStructuredText parseText format ["<t align='center' font='RobotoCondensed' shadow='1'>%1</t>", [_class] call BR_fnc_itemName];
+    _text ctrlCommit 0;
+
+    private _start = time;
+
+    waitUntil {
+        private _share = ((time - _start) / (_duration max 0.1)) min 1;
+        _fill ctrlSetPosition [_left + _padW, _top + _padH, _innerW * _share, _h * _cellH - 2 * _padH];
+        _fill ctrlCommit 0;
+
+        !(player getVariable ["BR_var_bandaging", false]) || {!alive player}
+    };
+
+    _layer cutText ["", "PLAIN"];
 };
 
 // the completed use: the item used up and its effect, where the unit is local
@@ -585,6 +643,21 @@ BR_fnc_hookInventoryItems = {
     // lists and the slot tooltips every frame after EachFrame
     addMissionEventHandler ["Draw3D", {call BR_fnc_relabelInventory}];
 
+    // a text over each gear slot picture: the engine's own hover text of the slots does not take a tooltip; disabled,
+    // so it takes no mouse input from the slot below
+    {
+        _x params ["_idc"];
+        private _slot = _display displayCtrl _idc;
+
+        if (!isNull _slot) then {
+            private _label = _display ctrlCreate ["RscStructuredText", -1];
+            _label ctrlSetPosition ctrlPosition _slot;
+            _label ctrlEnable false;
+            _label ctrlCommit 0;
+            _slot setVariable ["BR_var_slotLabel", _label];
+        };
+    } forEach BR_var_gearSlots;
+
     {
         private _list = _display displayCtrl _x;
 
@@ -821,14 +894,29 @@ BR_fnc_relabelInventory = {
         };
     } forEach BR_var_inventoryRelabelLists;
 
-    // the slot pictures: no tooltip getter, so set every frame (four controls)
+    // the slots: the text on the picture, and the tooltip of the slot and its tab (no tooltip getter, so set every frame)
     {
-        _x params ["_idc", "_worn"];
+        _x params ["_idc", "_tabIdc", "_worn"];
         private _ctrl = _display displayCtrl _idc;
         private _class = call _worn;
+        private _suffix = ["", [_class] call BR_fnc_itemSuffix] select (_class != "");
 
-        if (!isNull _ctrl && {_class != ""}) then {
-            _ctrl ctrlSetTooltip (([_class] call BR_fnc_itemName) + ([_class] call BR_fnc_itemSuffix));
+        if (!isNull _ctrl) then {
+            private _label = _ctrl getVariable ["BR_var_slotLabel", controlNull];
+
+            if (!isNull _label && {(_label getVariable ["BR_var_suffix", "-"]) != _suffix}) then {
+                _label setVariable ["BR_var_suffix", _suffix];
+
+                // " [Armor 2 | Space 80]" -> "Armor 2" and "Space 80" on two lines
+                private _lines = ((_suffix select [2, count _suffix - 3]) splitString "|") apply {trim _x};
+                _label ctrlSetStructuredText parseText (["", format [BR_var_slotLabelFormat, _lines joinString "<br/>"]] select (_suffix != ""));
+            };
+
+            if (_class != "") then {
+                private _tooltip = ([_class] call BR_fnc_itemName) + _suffix;
+                _ctrl ctrlSetTooltip _tooltip;
+                if (_tabIdc != -1) then {(_display displayCtrl _tabIdc) ctrlSetTooltip _tooltip};
+            };
         };
     } forEach BR_var_gearSlots;
 };

@@ -22,7 +22,18 @@ GG_var_stagesLeftAnnouncement = 3;  // "X has 3 weapons left" (besides "X is on 
 GG_fnc_buildLadder = {
     private _list = getArray (missionConfigFile >> "weaponList");
     private _finale = _list select [count _list - 2, 2];
-    private _weapons = _list select [0, count _list - 2];
+
+    // entries of weapons that are not loaded are left out; a missing optic is left off, a missing magazine replaced by
+    // the weapon's first one
+    private _weapons = (_list select [0, count _list - 2]) select {[_x select 0] call CMN_fnc_isAvailableClass} apply {
+        _x params ["_weapon", "_magazine", "_optic"];
+
+        if !([_magazine] call CMN_fnc_isAvailableClass) then {
+            _magazine = (getArray (configFile >> "CfgWeapons" >> _weapon >> "magazines")) param [0, ""];
+        };
+
+        [_weapon, _magazine, ["", _optic] select ([_optic] call CMN_fnc_isAvailableClass)]
+    };
 
     private _themeTypes = [
         [],
@@ -55,6 +66,76 @@ GG_fnc_buildLadder = {
     };
 
     _weapons + _finale
+};
+
+/*
+    Optics of a round: every ladder entry gets a random optic the weapon takes, of the range class of the configured
+    one (GG_fnc_opticClass); an entry without an optic gets a close range one or stays on iron sights. No night vision
+    or thermal optics. GG_var_ladder (server) is the ladder as built, GG_var_weaponList the round's ladder.
+*/
+// opticsZoomMin of the strongest mode: from 0.2 close (red dots, holo: 0.25), from 0.1 medium (ARCO, RCO, MRCO: 0.125),
+// else long (DMS 0.0625, SOS, AMS, LRPS)
+GG_var_opticClassZooms = [0.2, 0.1];
+GG_var_weaponOptics = createHashMap;   // weapon -> its optics
+GG_var_opticClasses = createHashMap;   // optic -> 0 close, 1 medium, 2 long, -1 night / thermal
+
+GG_fnc_opticClass = {
+    params ["_optic"];
+
+    private _class = GG_var_opticClasses get _optic;
+
+    if (isNil "_class") then {
+        private _modes = "true" configClasses (configFile >> "CfgWeapons" >> _optic >> "ItemInfo" >> "OpticsModes");
+        private _special = _modes findIf {
+            private _vision = (getArray (_x >> "visionMode")) apply {toUpperANSI _x};
+            ("NVG" in _vision) || {"TI" in _vision}
+        };
+
+        _class = if (_modes isEqualTo [] || {_special != -1}) then {-1} else {
+            private _zoom = selectMin (_modes apply {getNumber (_x >> "opticsZoomMin")});
+            [2, 0, 1] select ((GG_var_opticClassZooms findIf {_zoom >= _x}) + 1)
+        };
+
+        GG_var_opticClasses set [_optic, _class];
+    };
+
+    _class
+};
+
+GG_fnc_weaponOptics = {
+    params ["_weapon"];
+
+    private _optics = GG_var_weaponOptics get _weapon;
+
+    if (isNil "_optics") then {
+        // opticPrefix (GG\weaponList.hpp of the map): only optics of that content, e.g. no 2035 optics with CUP weapons
+        private _prefix = toLowerANSI getText (missionConfigFile >> "opticPrefix");
+
+        _optics = ([_weapon] call BIS_fnc_compatibleItems) select {
+            private _cfg = configFile >> "CfgWeapons" >> _x;
+            (getNumber (_cfg >> "scope") == 2) && {getNumber (_cfg >> "ItemInfo" >> "type") == 201} &&
+            {_prefix == "" || {(toLowerANSI (_x select [0, count _prefix])) == _prefix}}
+        };
+
+        GG_var_weaponOptics set [_weapon, _optics];
+    };
+
+    _optics
+};
+
+GG_fnc_rollOptics = {
+    params ["_ladder"];
+
+    _ladder apply {
+        _x params ["_weapon", "_magazine", "_optic"];
+
+        private _class = if (_optic == "") then {0} else {[_optic] call GG_fnc_opticClass};
+        private _choices = ([_weapon] call GG_fnc_weaponOptics) select {([_x] call GG_fnc_opticClass) == _class};
+
+        if (_optic == "") then {_choices pushBack ""};
+
+        [_weapon, _magazine, [_optic, selectRandom _choices] select (_choices isNotEqualTo [])]
+    }
 };
 
 // kills needed on a stage: the killsPerStage param, the grenade stage always one

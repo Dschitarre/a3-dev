@@ -339,8 +339,9 @@ function Build-Mission([string]$GameModeName, [string]$MapName) {
 }
 
 # The unpacked copy in the client profile (for Eden). Its mission.sqm may have been edited and saved in Eden: a copy
-# whose mission.sqm is neither the one the last build put there (build\profileCopies.json) nor the new one is left
-# untouched, so an Eden edit is never lost; take it into src\...\missionFiles first, then the next build updates it.
+# whose mission.sqm is neither the one the last build put there (build\profileCopies.json) nor the new one keeps that
+# mission.sqm, so an Eden edit is never lost, and gets everything else new; take the edit into src\...\missionFiles,
+# then the next build replaces the copy as a whole.
 function Update-ProfileCopy([string]$MissionPath, [string]$ProfileCopy, [string]$MissionName) {
     $record = Join-Path $Root 'build\profileCopies.json'
     $hashes = @{}
@@ -353,7 +354,20 @@ function Update-ProfileCopy([string]$MissionPath, [string]$ProfileCopy, [string]
     if (Test-Path $profileSqm) {
         $currentHash = (Get-FileHash $profileSqm).Hash
         if ($currentHash -ne $newHash -and $currentHash -ne $hashes[$MissionName]) {
-            Write-Warning "$ProfileCopy\mission.sqm was edited in Eden: profile copy NOT updated (move the edit into src first)"
+            # files the game has open (mission loaded in the client) stay as they are
+            $failed = 0
+            Get-ChildItem $ProfileCopy -Recurse -File -Force | Where-Object { $_.FullName -ne $profileSqm } | ForEach-Object {
+                try { Remove-Item -LiteralPath $_.FullName -Force -ErrorAction Stop } catch { $failed++ }
+            }
+            Get-ChildItem $MissionPath -Recurse -File -Force | Where-Object { $_.Name -ne 'mission.sqm' -or $_.DirectoryName -ne $MissionPath } | ForEach-Object {
+                $target = Join-Path $ProfileCopy $_.FullName.Substring($MissionPath.Length + 1)
+                try {
+                    New-Item -ItemType Directory -Force (Split-Path $target) | Out-Null
+                    Copy-Item -LiteralPath $_.FullName $target -Force -ErrorAction Stop
+                } catch { $failed++ }
+            }
+            Write-Warning "$ProfileCopy\mission.sqm was edited in Eden: kept it, the rest of the profile copy is updated (move the edit into src)"
+            if ($failed) { Write-Warning "$ProfileCopy`: $failed file(s) in use, not replaced (close the mission in the game and build again)" }
             return
         }
     }

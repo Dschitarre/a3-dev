@@ -243,6 +243,10 @@ BR_fnc_aiThreat = {
     params ["_unit", "_shooter"];
     if (!local _unit || {!alive _unit} || {isPlayer _unit} ||
         {(_unit getVariable ["BR_var_aiState", ""]) in ["aboard", "falling"]}) exitWith {};
+    // in a bombing zone getting out comes first (BR_fnc_aiBombingEscape on the next tick, at once)
+    if (BR_var_bombingZones isNotEqualTo [] && {([getPosATL _unit] call BR_fnc_bombingZoneAt) isNotEqualTo []}) exitWith {
+        _unit setVariable ["BR_var_aiNextTick", 0];
+    };
     if (!isNull _shooter && {!(_shooter isKindOf "CAManBase")}) then {_shooter = effectiveCommander _shooter};
     if (isNull _shooter || {[_shooter, _unit] call BR_fnc_isTeammate}) exitWith {};
     _unit setVariable ["BR_var_aiUnderFireAt", time];

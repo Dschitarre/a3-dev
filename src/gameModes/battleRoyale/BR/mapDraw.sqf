@@ -98,7 +98,28 @@ BR_fnc_gpsPanelLoop = {
 
 // ---- map ----
 
-// "Map" mission event handler: opens on the next safe zone
+// the main map opens where it was closed last (as in SC), the first time on the next safe zone (BR_fnc_mapZoom)
+BR_var_mapView = []; // [scale, center] when the map was closed last
+
+// "Map" mission event handler
+BR_fnc_mapView = {
+    params ["_isOpened"];
+
+    private _map = (findDisplay 12) displayCtrl 51;
+
+    if (_isOpened) exitWith {
+        if (BR_var_mapView isEqualTo []) exitWith {call BR_fnc_mapZoom};
+
+        _map ctrlMapAnimAdd [0, BR_var_mapView select 0, BR_var_mapView select 1];
+        ctrlMapAnimCommit _map;
+    };
+
+    if (!isNull _map) then {
+        BR_var_mapView = [ctrlMapScale _map, _map ctrlMapScreenToWorld [0.5, 0.53]];
+    };
+};
+
+// the main map on the next safe zone
 BR_fnc_mapZoom = {
     BR_var_zone params ["", "", "", "", "_nextCenter", "_nextRadius"];
 

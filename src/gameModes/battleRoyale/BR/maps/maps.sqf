@@ -10,7 +10,8 @@ BR_var_lootScaleRange = [1, 1.6];       // loot chance factor sqrt (reference / 
 BR_var_vehicleScaleRange = [0.35, 2.5]; // vehicle count factor radius / reference, kept in this range
 BR_var_vehicleSpacingMax = 300;         // vehicles are this far apart in areas of the reference size or larger
 BR_var_combatantsRange = [8, 150];      // combatants param Auto: by the map's land area, this many on
-BR_var_combatantsReference = [150, 269]; // this many km2 of land (Altis, measured), within BR_var_combatantsRange
+BR_var_combatantsReference = [75, 57];  // this many km2 of land (Malden, measured), growing with the land area to
+BR_var_combatantsExponent = 1.26;       // this power (Tanoa, 99 km2: 150), within BR_var_combatantsRange
 BR_var_landAreaSamples = 60;            // land area of the map: grid of (2n + 1)^2 points over its circle
 
 // ---- map data ----
@@ -27,8 +28,8 @@ BR_fnc_mapValue = {
     }
 };
 
-// combatants (players + AI) for the combatants param Auto: in proportion to the map's land area (same land per
-// combatant as 150 on Altis), measured once
+// combatants (players + AI) for the combatants param Auto: by the map's land area, denser on small maps (Malden 75,
+// Tanoa 150, larger maps the maximum), measured once
 BR_fnc_mapCombatants = {
     if (isNil "BR_var_mapCombatants") then {
         BR_var_combatantsReference params ["_referenceCount", "_referenceLandKm2"];
@@ -38,7 +39,7 @@ BR_fnc_mapCombatants = {
 
         private _landKm2 = ([_center, _radius, BR_var_landAreaSamples] call BR_fnc_landShare) * pi * (_radius / 1000) ^ 2;
 
-        BR_var_mapCombatants = _minCount max (round (_referenceCount * _landKm2 / _referenceLandKm2) min _maxCount);
+        BR_var_mapCombatants = _minCount max (round (_referenceCount * (_landKm2 / _referenceLandKm2) ^ BR_var_combatantsExponent) min _maxCount);
         diag_log format ["BR map combatants: %1 (land %2 km2)", BR_var_mapCombatants, round _landKm2];
     };
 

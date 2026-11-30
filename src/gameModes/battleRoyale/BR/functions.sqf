@@ -24,6 +24,7 @@ if (!isNil "BR_var_functionsCompiled") exitWith {};
     "BR\match.sqf",
     "BR\flight.sqf",
     "BR\zone.sqf",
+    "BR\bombing.sqf",
     "BR\landmass.sqf",
     "BR\loot\loot.sqf",
     "BR\airdrops.sqf",

@@ -471,12 +471,12 @@ SC_fnc_spawnAi = {
         _unit linkItem "ItemMap";
         _unit linkItem "ItemWatch";
         _unit linkItem "ItemCompass";
-        _unit addWeaponGlobal (["Binocular", "Rangefinder"] select ("MRKS" in _perks));
+        _unit addWeaponGlobal (SC_var_wgBinoculars select ("MRKS" in _perks));
 
         _unit linkItem (SC_var_wgUavTerminals select (SC_var_sides find _side));
 
         for "_i" from 1 to (round (random [1,2,4])) do {
-            _unit addItem (selectRandom ["HandGrenade", "MiniGrenade"]);
+            _unit addItem (selectRandom SC_var_wgAiGrenades);
         };
 
         for "_i" from 1 to (round (random [1,1.5,3])) do {

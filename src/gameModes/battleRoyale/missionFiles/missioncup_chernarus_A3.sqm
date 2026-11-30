@@ -300,7 +300,7 @@ class Mission
 						{
 							class uniform
 							{
-								typeName="U_I_CombatUniform";
+								typeName="CUP_U_I_GUE_WorkU_02";
 								isBackpack=0;
 							};
 							map="ItemMap";
@@ -310,7 +310,7 @@ class Mission
 						};
 					};
 					id=772;
-					type="I_soldier_F";
+					type="CUP_I_GUE_Soldier_AKS74";
 					atlOffset=-228.21844;
 					class CustomAttributes
 					{
@@ -377,7 +377,7 @@ class Mission
 						{
 							class uniform
 							{
-								typeName="U_I_CombatUniform";
+								typeName="CUP_U_I_GUE_WorkU_02";
 								isBackpack=0;
 							};
 							map="ItemMap";
@@ -387,7 +387,7 @@ class Mission
 						};
 					};
 					id=1;
-					type="I_soldier_F";
+					type="CUP_I_GUE_Soldier_AKS74";
 					atlOffset=-240.82339;
 					class CustomAttributes
 					{
@@ -454,7 +454,7 @@ class Mission
 						{
 							class uniform
 							{
-								typeName="U_I_CombatUniform";
+								typeName="CUP_U_I_GUE_WorkU_02";
 								isBackpack=0;
 							};
 							map="ItemMap";
@@ -464,7 +464,7 @@ class Mission
 						};
 					};
 					id=246;
-					type="I_soldier_F";
+					type="CUP_I_GUE_Soldier_AKS74";
 					atlOffset=-239.19205;
 					class CustomAttributes
 					{
@@ -531,7 +531,7 @@ class Mission
 						{
 							class uniform
 							{
-								typeName="U_I_CombatUniform";
+								typeName="CUP_U_I_GUE_WorkU_02";
 								isBackpack=0;
 							};
 							map="ItemMap";
@@ -541,7 +541,7 @@ class Mission
 						};
 					};
 					id=248;
-					type="I_soldier_F";
+					type="CUP_I_GUE_Soldier_AKS74";
 					atlOffset=-237.23059;
 					class CustomAttributes
 					{
@@ -608,7 +608,7 @@ class Mission
 						{
 							class uniform
 							{
-								typeName="U_I_CombatUniform";
+								typeName="CUP_U_I_GUE_WorkU_02";
 								isBackpack=0;
 							};
 							map="ItemMap";
@@ -618,7 +618,7 @@ class Mission
 						};
 					};
 					id=250;
-					type="I_soldier_F";
+					type="CUP_I_GUE_Soldier_AKS74";
 					atlOffset=-235.48624;
 					class CustomAttributes
 					{
@@ -685,7 +685,7 @@ class Mission
 						{
 							class uniform
 							{
-								typeName="U_I_CombatUniform";
+								typeName="CUP_U_I_GUE_WorkU_02";
 								isBackpack=0;
 							};
 							map="ItemMap";
@@ -695,7 +695,7 @@ class Mission
 						};
 					};
 					id=252;
-					type="I_soldier_F";
+					type="CUP_I_GUE_Soldier_AKS74";
 					atlOffset=-234.03001;
 					class CustomAttributes
 					{
@@ -762,7 +762,7 @@ class Mission
 						{
 							class uniform
 							{
-								typeName="U_I_CombatUniform";
+								typeName="CUP_U_I_GUE_WorkU_02";
 								isBackpack=0;
 							};
 							map="ItemMap";
@@ -772,7 +772,7 @@ class Mission
 						};
 					};
 					id=254;
-					type="I_soldier_F";
+					type="CUP_I_GUE_Soldier_AKS74";
 					atlOffset=-232.33682;
 					class CustomAttributes
 					{
@@ -839,7 +839,7 @@ class Mission
 						{
 							class uniform
 							{
-								typeName="U_I_CombatUniform";
+								typeName="CUP_U_I_GUE_WorkU_02";
 								isBackpack=0;
 							};
 							map="ItemMap";
@@ -849,7 +849,7 @@ class Mission
 						};
 					};
 					id=256;
-					type="I_soldier_F";
+					type="CUP_I_GUE_Soldier_AKS74";
 					atlOffset=-231.03827;
 					class CustomAttributes
 					{
@@ -916,7 +916,7 @@ class Mission
 						{
 							class uniform
 							{
-								typeName="U_I_CombatUniform";
+								typeName="CUP_U_I_GUE_WorkU_02";
 								isBackpack=0;
 							};
 							map="ItemMap";
@@ -926,7 +926,7 @@ class Mission
 						};
 					};
 					id=258;
-					type="I_soldier_F";
+					type="CUP_I_GUE_Soldier_AKS74";
 					atlOffset=-229.56357;
 					class CustomAttributes
 					{
@@ -993,7 +993,7 @@ class Mission
 						{
 							class uniform
 							{
-								typeName="U_I_CombatUniform";
+								typeName="CUP_U_I_GUE_WorkU_02";
 								isBackpack=0;
 							};
 							map="ItemMap";
@@ -1003,7 +1003,7 @@ class Mission
 						};
 					};
 					id=260;
-					type="I_soldier_F";
+					type="CUP_I_GUE_Soldier_AKS74";
 					atlOffset=-240.98584;
 					class CustomAttributes
 					{
@@ -1070,7 +1070,7 @@ class Mission
 						{
 							class uniform
 							{
-								typeName="U_I_CombatUniform";
+								typeName="CUP_U_I_GUE_WorkU_02";
 								isBackpack=0;
 							};
 							map="ItemMap";
@@ -1080,7 +1080,7 @@ class Mission
 						};
 					};
 					id=262;
-					type="I_soldier_F";
+					type="CUP_I_GUE_Soldier_AKS74";
 					atlOffset=-239.14496;
 					class CustomAttributes
 					{
@@ -1147,7 +1147,7 @@ class Mission
 						{
 							class uniform
 							{
-								typeName="U_I_CombatUniform";
+								typeName="CUP_U_I_GUE_WorkU_02";
 								isBackpack=0;
 							};
 							map="ItemMap";
@@ -1157,7 +1157,7 @@ class Mission
 						};
 					};
 					id=264;
-					type="I_soldier_F";
+					type="CUP_I_GUE_Soldier_AKS74";
 					atlOffset=-237.1955;
 					class CustomAttributes
 					{
@@ -1224,7 +1224,7 @@ class Mission
 						{
 							class uniform
 							{
-								typeName="U_I_CombatUniform";
+								typeName="CUP_U_I_GUE_WorkU_02";
 								isBackpack=0;
 							};
 							map="ItemMap";
@@ -1234,7 +1234,7 @@ class Mission
 						};
 					};
 					id=266;
-					type="I_soldier_F";
+					type="CUP_I_GUE_Soldier_AKS74";
 					atlOffset=-235.46085;
 					class CustomAttributes
 					{
@@ -1301,7 +1301,7 @@ class Mission
 						{
 							class uniform
 							{
-								typeName="U_I_CombatUniform";
+								typeName="CUP_U_I_GUE_WorkU_02";
 								isBackpack=0;
 							};
 							map="ItemMap";
@@ -1311,7 +1311,7 @@ class Mission
 						};
 					};
 					id=268;
-					type="I_soldier_F";
+					type="CUP_I_GUE_Soldier_AKS74";
 					atlOffset=-234.05223;
 					class CustomAttributes
 					{
@@ -1378,7 +1378,7 @@ class Mission
 						{
 							class uniform
 							{
-								typeName="U_I_CombatUniform";
+								typeName="CUP_U_I_GUE_WorkU_02";
 								isBackpack=0;
 							};
 							map="ItemMap";
@@ -1388,7 +1388,7 @@ class Mission
 						};
 					};
 					id=270;
-					type="I_soldier_F";
+					type="CUP_I_GUE_Soldier_AKS74";
 					atlOffset=-232.44388;
 					class CustomAttributes
 					{
@@ -1455,7 +1455,7 @@ class Mission
 						{
 							class uniform
 							{
-								typeName="U_I_CombatUniform";
+								typeName="CUP_U_I_GUE_WorkU_02";
 								isBackpack=0;
 							};
 							map="ItemMap";
@@ -1465,7 +1465,7 @@ class Mission
 						};
 					};
 					id=272;
-					type="I_soldier_F";
+					type="CUP_I_GUE_Soldier_AKS74";
 					atlOffset=-231.23073;
 					class CustomAttributes
 					{
@@ -1532,7 +1532,7 @@ class Mission
 						{
 							class uniform
 							{
-								typeName="U_I_CombatUniform";
+								typeName="CUP_U_I_GUE_WorkU_02";
 								isBackpack=0;
 							};
 							map="ItemMap";
@@ -1542,7 +1542,7 @@ class Mission
 						};
 					};
 					id=274;
-					type="I_soldier_F";
+					type="CUP_I_GUE_Soldier_AKS74";
 					atlOffset=-229.76189;
 					class CustomAttributes
 					{
@@ -1609,7 +1609,7 @@ class Mission
 						{
 							class uniform
 							{
-								typeName="U_I_CombatUniform";
+								typeName="CUP_U_I_GUE_WorkU_02";
 								isBackpack=0;
 							};
 							map="ItemMap";
@@ -1619,7 +1619,7 @@ class Mission
 						};
 					};
 					id=276;
-					type="I_soldier_F";
+					type="CUP_I_GUE_Soldier_AKS74";
 					atlOffset=-241.05991;
 					class CustomAttributes
 					{
@@ -1686,7 +1686,7 @@ class Mission
 						{
 							class uniform
 							{
-								typeName="U_I_CombatUniform";
+								typeName="CUP_U_I_GUE_WorkU_02";
 								isBackpack=0;
 							};
 							map="ItemMap";
@@ -1696,7 +1696,7 @@ class Mission
 						};
 					};
 					id=278;
-					type="I_soldier_F";
+					type="CUP_I_GUE_Soldier_AKS74";
 					atlOffset=-239.26428;
 					class CustomAttributes
 					{
@@ -1763,7 +1763,7 @@ class Mission
 						{
 							class uniform
 							{
-								typeName="U_I_CombatUniform";
+								typeName="CUP_U_I_GUE_WorkU_02";
 								isBackpack=0;
 							};
 							map="ItemMap";
@@ -1773,7 +1773,7 @@ class Mission
 						};
 					};
 					id=280;
-					type="I_soldier_F";
+					type="CUP_I_GUE_Soldier_AKS74";
 					atlOffset=-237.36829;
 					class CustomAttributes
 					{
@@ -1840,7 +1840,7 @@ class Mission
 						{
 							class uniform
 							{
-								typeName="U_I_CombatUniform";
+								typeName="CUP_U_I_GUE_WorkU_02";
 								isBackpack=0;
 							};
 							map="ItemMap";
@@ -1850,7 +1850,7 @@ class Mission
 						};
 					};
 					id=282;
-					type="I_soldier_F";
+					type="CUP_I_GUE_Soldier_AKS74";
 					atlOffset=-235.70665;
 					class CustomAttributes
 					{
@@ -1917,7 +1917,7 @@ class Mission
 						{
 							class uniform
 							{
-								typeName="U_I_CombatUniform";
+								typeName="CUP_U_I_GUE_WorkU_02";
 								isBackpack=0;
 							};
 							map="ItemMap";
@@ -1927,7 +1927,7 @@ class Mission
 						};
 					};
 					id=284;
-					type="I_soldier_F";
+					type="CUP_I_GUE_Soldier_AKS74";
 					atlOffset=-234.32661;
 					class CustomAttributes
 					{
@@ -1994,7 +1994,7 @@ class Mission
 						{
 							class uniform
 							{
-								typeName="U_I_CombatUniform";
+								typeName="CUP_U_I_GUE_WorkU_02";
 								isBackpack=0;
 							};
 							map="ItemMap";
@@ -2004,7 +2004,7 @@ class Mission
 						};
 					};
 					id=286;
-					type="I_soldier_F";
+					type="CUP_I_GUE_Soldier_AKS74";
 					atlOffset=-232.71741;
 					class CustomAttributes
 					{
@@ -2071,7 +2071,7 @@ class Mission
 						{
 							class uniform
 							{
-								typeName="U_I_CombatUniform";
+								typeName="CUP_U_I_GUE_WorkU_02";
 								isBackpack=0;
 							};
 							map="ItemMap";
@@ -2081,7 +2081,7 @@ class Mission
 						};
 					};
 					id=288;
-					type="I_soldier_F";
+					type="CUP_I_GUE_Soldier_AKS74";
 					atlOffset=-231.50348;
 					class CustomAttributes
 					{
@@ -2148,7 +2148,7 @@ class Mission
 						{
 							class uniform
 							{
-								typeName="U_I_CombatUniform";
+								typeName="CUP_U_I_GUE_WorkU_02";
 								isBackpack=0;
 							};
 							map="ItemMap";
@@ -2158,7 +2158,7 @@ class Mission
 						};
 					};
 					id=290;
-					type="I_soldier_F";
+					type="CUP_I_GUE_Soldier_AKS74";
 					atlOffset=-230.06693;
 					class CustomAttributes
 					{
@@ -2225,7 +2225,7 @@ class Mission
 						{
 							class uniform
 							{
-								typeName="U_I_CombatUniform";
+								typeName="CUP_U_I_GUE_WorkU_02";
 								isBackpack=0;
 							};
 							map="ItemMap";
@@ -2235,7 +2235,7 @@ class Mission
 						};
 					};
 					id=292;
-					type="I_soldier_F";
+					type="CUP_I_GUE_Soldier_AKS74";
 					atlOffset=-241.20879;
 					class CustomAttributes
 					{
@@ -2302,7 +2302,7 @@ class Mission
 						{
 							class uniform
 							{
-								typeName="U_I_CombatUniform";
+								typeName="CUP_U_I_GUE_WorkU_02";
 								isBackpack=0;
 							};
 							map="ItemMap";
@@ -2312,7 +2312,7 @@ class Mission
 						};
 					};
 					id=294;
-					type="I_soldier_F";
+					type="CUP_I_GUE_Soldier_AKS74";
 					atlOffset=-239.45805;
 					class CustomAttributes
 					{
@@ -2379,7 +2379,7 @@ class Mission
 						{
 							class uniform
 							{
-								typeName="U_I_CombatUniform";
+								typeName="CUP_U_I_GUE_WorkU_02";
 								isBackpack=0;
 							};
 							map="ItemMap";
@@ -2389,7 +2389,7 @@ class Mission
 						};
 					};
 					id=296;
-					type="I_soldier_F";
+					type="CUP_I_GUE_Soldier_AKS74";
 					atlOffset=-237.58238;
 					class CustomAttributes
 					{
@@ -2456,7 +2456,7 @@ class Mission
 						{
 							class uniform
 							{
-								typeName="U_I_CombatUniform";
+								typeName="CUP_U_I_GUE_WorkU_02";
 								isBackpack=0;
 							};
 							map="ItemMap";
@@ -2466,7 +2466,7 @@ class Mission
 						};
 					};
 					id=298;
-					type="I_soldier_F";
+					type="CUP_I_GUE_Soldier_AKS74";
 					atlOffset=-235.92072;
 					class CustomAttributes
 					{
@@ -2533,7 +2533,7 @@ class Mission
 						{
 							class uniform
 							{
-								typeName="U_I_CombatUniform";
+								typeName="CUP_U_I_GUE_WorkU_02";
 								isBackpack=0;
 							};
 							map="ItemMap";
@@ -2543,7 +2543,7 @@ class Mission
 						};
 					};
 					id=300;
-					type="I_soldier_F";
+					type="CUP_I_GUE_Soldier_AKS74";
 					atlOffset=-234.54666;
 					class CustomAttributes
 					{
@@ -2610,7 +2610,7 @@ class Mission
 						{
 							class uniform
 							{
-								typeName="U_I_CombatUniform";
+								typeName="CUP_U_I_GUE_WorkU_02";
 								isBackpack=0;
 							};
 							map="ItemMap";
@@ -2620,7 +2620,7 @@ class Mission
 						};
 					};
 					id=302;
-					type="I_soldier_F";
+					type="CUP_I_GUE_Soldier_AKS74";
 					atlOffset=-233.01691;
 					class CustomAttributes
 					{
@@ -2687,7 +2687,7 @@ class Mission
 						{
 							class uniform
 							{
-								typeName="U_I_CombatUniform";
+								typeName="CUP_U_I_GUE_WorkU_02";
 								isBackpack=0;
 							};
 							map="ItemMap";
@@ -2697,7 +2697,7 @@ class Mission
 						};
 					};
 					id=304;
-					type="I_soldier_F";
+					type="CUP_I_GUE_Soldier_AKS74";
 					atlOffset=-231.86443;
 					class CustomAttributes
 					{
@@ -2764,7 +2764,7 @@ class Mission
 						{
 							class uniform
 							{
-								typeName="U_I_CombatUniform";
+								typeName="CUP_U_I_GUE_WorkU_02";
 								isBackpack=0;
 							};
 							map="ItemMap";
@@ -2774,7 +2774,7 @@ class Mission
 						};
 					};
 					id=306;
-					type="I_soldier_F";
+					type="CUP_I_GUE_Soldier_AKS74";
 					atlOffset=-230.47569;
 					class CustomAttributes
 					{
@@ -2841,7 +2841,7 @@ class Mission
 						{
 							class uniform
 							{
-								typeName="U_I_CombatUniform";
+								typeName="CUP_U_I_GUE_WorkU_02";
 								isBackpack=0;
 							};
 							map="ItemMap";
@@ -2851,7 +2851,7 @@ class Mission
 						};
 					};
 					id=324;
-					type="I_soldier_F";
+					type="CUP_I_GUE_Soldier_AKS74";
 					atlOffset=-241.42667;
 					class CustomAttributes
 					{
@@ -2918,7 +2918,7 @@ class Mission
 						{
 							class uniform
 							{
-								typeName="U_I_CombatUniform";
+								typeName="CUP_U_I_GUE_WorkU_02";
 								isBackpack=0;
 							};
 							map="ItemMap";
@@ -2928,7 +2928,7 @@ class Mission
 						};
 					};
 					id=326;
-					type="I_soldier_F";
+					type="CUP_I_GUE_Soldier_AKS74";
 					atlOffset=-239.71263;
 					class CustomAttributes
 					{
@@ -2995,7 +2995,7 @@ class Mission
 						{
 							class uniform
 							{
-								typeName="U_I_CombatUniform";
+								typeName="CUP_U_I_GUE_WorkU_02";
 								isBackpack=0;
 							};
 							map="ItemMap";
@@ -3005,7 +3005,7 @@ class Mission
 						};
 					};
 					id=328;
-					type="I_soldier_F";
+					type="CUP_I_GUE_Soldier_AKS74";
 					atlOffset=-237.90482;
 					class CustomAttributes
 					{
@@ -3072,7 +3072,7 @@ class Mission
 						{
 							class uniform
 							{
-								typeName="U_I_CombatUniform";
+								typeName="CUP_U_I_GUE_WorkU_02";
 								isBackpack=0;
 							};
 							map="ItemMap";
@@ -3082,7 +3082,7 @@ class Mission
 						};
 					};
 					id=330;
-					type="I_soldier_F";
+					type="CUP_I_GUE_Soldier_AKS74";
 					atlOffset=-236.35365;
 					class CustomAttributes
 					{
@@ -3149,7 +3149,7 @@ class Mission
 						{
 							class uniform
 							{
-								typeName="U_I_CombatUniform";
+								typeName="CUP_U_I_GUE_WorkU_02";
 								isBackpack=0;
 							};
 							map="ItemMap";
@@ -3159,7 +3159,7 @@ class Mission
 						};
 					};
 					id=332;
-					type="I_soldier_F";
+					type="CUP_I_GUE_Soldier_AKS74";
 					atlOffset=-235.07486;
 					class CustomAttributes
 					{
@@ -3226,7 +3226,7 @@ class Mission
 						{
 							class uniform
 							{
-								typeName="U_I_CombatUniform";
+								typeName="CUP_U_I_GUE_WorkU_02";
 								isBackpack=0;
 							};
 							map="ItemMap";
@@ -3236,7 +3236,7 @@ class Mission
 						};
 					};
 					id=334;
-					type="I_soldier_F";
+					type="CUP_I_GUE_Soldier_AKS74";
 					atlOffset=-233.54031;
 					class CustomAttributes
 					{
@@ -3303,7 +3303,7 @@ class Mission
 						{
 							class uniform
 							{
-								typeName="U_I_CombatUniform";
+								typeName="CUP_U_I_GUE_WorkU_02";
 								isBackpack=0;
 							};
 							map="ItemMap";
@@ -3313,7 +3313,7 @@ class Mission
 						};
 					};
 					id=336;
-					type="I_soldier_F";
+					type="CUP_I_GUE_Soldier_AKS74";
 					atlOffset=-232.39502;
 					class CustomAttributes
 					{
@@ -3380,7 +3380,7 @@ class Mission
 						{
 							class uniform
 							{
-								typeName="U_I_CombatUniform";
+								typeName="CUP_U_I_GUE_WorkU_02";
 								isBackpack=0;
 							};
 							map="ItemMap";
@@ -3390,7 +3390,7 @@ class Mission
 						};
 					};
 					id=338;
-					type="I_soldier_F";
+					type="CUP_I_GUE_Soldier_AKS74";
 					atlOffset=-231.02406;
 					class CustomAttributes
 					{
@@ -3457,7 +3457,7 @@ class Mission
 						{
 							class uniform
 							{
-								typeName="U_I_CombatUniform";
+								typeName="CUP_U_I_GUE_WorkU_02";
 								isBackpack=0;
 							};
 							map="ItemMap";
@@ -3467,7 +3467,7 @@ class Mission
 						};
 					};
 					id=340;
-					type="I_soldier_F";
+					type="CUP_I_GUE_Soldier_AKS74";
 					atlOffset=-241.49393;
 					class CustomAttributes
 					{
@@ -3534,7 +3534,7 @@ class Mission
 						{
 							class uniform
 							{
-								typeName="U_I_CombatUniform";
+								typeName="CUP_U_I_GUE_WorkU_02";
 								isBackpack=0;
 							};
 							map="ItemMap";
@@ -3544,7 +3544,7 @@ class Mission
 						};
 					};
 					id=342;
-					type="I_soldier_F";
+					type="CUP_I_GUE_Soldier_AKS74";
 					atlOffset=-239.84805;
 					class CustomAttributes
 					{
@@ -3611,7 +3611,7 @@ class Mission
 						{
 							class uniform
 							{
-								typeName="U_I_CombatUniform";
+								typeName="CUP_U_I_GUE_WorkU_02";
 								isBackpack=0;
 							};
 							map="ItemMap";
@@ -3621,7 +3621,7 @@ class Mission
 						};
 					};
 					id=344;
-					type="I_soldier_F";
+					type="CUP_I_GUE_Soldier_AKS74";
 					atlOffset=-238.05832;
 					class CustomAttributes
 					{
@@ -3688,7 +3688,7 @@ class Mission
 						{
 							class uniform
 							{
-								typeName="U_I_CombatUniform";
+								typeName="CUP_U_I_GUE_WorkU_02";
 								isBackpack=0;
 							};
 							map="ItemMap";
@@ -3698,7 +3698,7 @@ class Mission
 						};
 					};
 					id=346;
-					type="I_soldier_F";
+					type="CUP_I_GUE_Soldier_AKS74";
 					atlOffset=-236.52072;
 					class CustomAttributes
 					{
@@ -3765,7 +3765,7 @@ class Mission
 						{
 							class uniform
 							{
-								typeName="U_I_CombatUniform";
+								typeName="CUP_U_I_GUE_WorkU_02";
 								isBackpack=0;
 							};
 							map="ItemMap";
@@ -3775,7 +3775,7 @@ class Mission
 						};
 					};
 					id=348;
-					type="I_soldier_F";
+					type="CUP_I_GUE_Soldier_AKS74";
 					atlOffset=-235.26581;
 					class CustomAttributes
 					{
@@ -3842,7 +3842,7 @@ class Mission
 						{
 							class uniform
 							{
-								typeName="U_I_CombatUniform";
+								typeName="CUP_U_I_GUE_WorkU_02";
 								isBackpack=0;
 							};
 							map="ItemMap";
@@ -3852,7 +3852,7 @@ class Mission
 						};
 					};
 					id=350;
-					type="I_soldier_F";
+					type="CUP_I_GUE_Soldier_AKS74";
 					atlOffset=-233.84396;
 					class CustomAttributes
 					{
@@ -3919,7 +3919,7 @@ class Mission
 						{
 							class uniform
 							{
-								typeName="U_I_CombatUniform";
+								typeName="CUP_U_I_GUE_WorkU_02";
 								isBackpack=0;
 							};
 							map="ItemMap";
@@ -3929,7 +3929,7 @@ class Mission
 						};
 					};
 					id=352;
-					type="I_soldier_F";
+					type="CUP_I_GUE_Soldier_AKS74";
 					atlOffset=-232.74568;
 					class CustomAttributes
 					{
@@ -3996,7 +3996,7 @@ class Mission
 						{
 							class uniform
 							{
-								typeName="U_I_CombatUniform";
+								typeName="CUP_U_I_GUE_WorkU_02";
 								isBackpack=0;
 							};
 							map="ItemMap";
@@ -4006,7 +4006,7 @@ class Mission
 						};
 					};
 					id=354;
-					type="I_soldier_F";
+					type="CUP_I_GUE_Soldier_AKS74";
 					atlOffset=-231.409;
 					class CustomAttributes
 					{
@@ -4073,7 +4073,7 @@ class Mission
 						{
 							class uniform
 							{
-								typeName="U_I_CombatUniform";
+								typeName="CUP_U_I_GUE_WorkU_02";
 								isBackpack=0;
 							};
 							map="ItemMap";
@@ -4083,7 +4083,7 @@ class Mission
 						};
 					};
 					id=356;
-					type="I_soldier_F";
+					type="CUP_I_GUE_Soldier_AKS74";
 					atlOffset=-241.67853;
 					class CustomAttributes
 					{
@@ -4150,7 +4150,7 @@ class Mission
 						{
 							class uniform
 							{
-								typeName="U_I_CombatUniform";
+								typeName="CUP_U_I_GUE_WorkU_02";
 								isBackpack=0;
 							};
 							map="ItemMap";
@@ -4160,7 +4160,7 @@ class Mission
 						};
 					};
 					id=358;
-					type="I_soldier_F";
+					type="CUP_I_GUE_Soldier_AKS74";
 					atlOffset=-240.03143;
 					class CustomAttributes
 					{
@@ -4227,7 +4227,7 @@ class Mission
 						{
 							class uniform
 							{
-								typeName="U_I_CombatUniform";
+								typeName="CUP_U_I_GUE_WorkU_02";
 								isBackpack=0;
 							};
 							map="ItemMap";
@@ -4237,7 +4237,7 @@ class Mission
 						};
 					};
 					id=360;
-					type="I_soldier_F";
+					type="CUP_I_GUE_Soldier_AKS74";
 					atlOffset=-238.34149;
 					class CustomAttributes
 					{
@@ -4304,7 +4304,7 @@ class Mission
 						{
 							class uniform
 							{
-								typeName="U_I_CombatUniform";
+								typeName="CUP_U_I_GUE_WorkU_02";
 								isBackpack=0;
 							};
 							map="ItemMap";
@@ -4314,7 +4314,7 @@ class Mission
 						};
 					};
 					id=362;
-					type="I_soldier_F";
+					type="CUP_I_GUE_Soldier_AKS74";
 					atlOffset=-236.89926;
 					class CustomAttributes
 					{
@@ -4381,7 +4381,7 @@ class Mission
 						{
 							class uniform
 							{
-								typeName="U_I_CombatUniform";
+								typeName="CUP_U_I_GUE_WorkU_02";
 								isBackpack=0;
 							};
 							map="ItemMap";
@@ -4391,7 +4391,7 @@ class Mission
 						};
 					};
 					id=364;
-					type="I_soldier_F";
+					type="CUP_I_GUE_Soldier_AKS74";
 					atlOffset=-235.69753;
 					class CustomAttributes
 					{
@@ -4458,7 +4458,7 @@ class Mission
 						{
 							class uniform
 							{
-								typeName="U_I_CombatUniform";
+								typeName="CUP_U_I_GUE_WorkU_02";
 								isBackpack=0;
 							};
 							map="ItemMap";
@@ -4468,7 +4468,7 @@ class Mission
 						};
 					};
 					id=366;
-					type="I_soldier_F";
+					type="CUP_I_GUE_Soldier_AKS74";
 					atlOffset=-234.29019;
 					class CustomAttributes
 					{
@@ -4535,7 +4535,7 @@ class Mission
 						{
 							class uniform
 							{
-								typeName="U_I_CombatUniform";
+								typeName="CUP_U_I_GUE_WorkU_02";
 								isBackpack=0;
 							};
 							map="ItemMap";
@@ -4545,7 +4545,7 @@ class Mission
 						};
 					};
 					id=368;
-					type="I_soldier_F";
+					type="CUP_I_GUE_Soldier_AKS74";
 					atlOffset=-233.22583;
 					class CustomAttributes
 					{
@@ -4612,7 +4612,7 @@ class Mission
 						{
 							class uniform
 							{
-								typeName="U_I_CombatUniform";
+								typeName="CUP_U_I_GUE_WorkU_02";
 								isBackpack=0;
 							};
 							map="ItemMap";
@@ -4622,7 +4622,7 @@ class Mission
 						};
 					};
 					id=370;
-					type="I_soldier_F";
+					type="CUP_I_GUE_Soldier_AKS74";
 					atlOffset=-231.94595;
 					class CustomAttributes
 					{
@@ -4689,7 +4689,7 @@ class Mission
 						{
 							class uniform
 							{
-								typeName="U_I_CombatUniform";
+								typeName="CUP_U_I_GUE_WorkU_02";
 								isBackpack=0;
 							};
 							map="ItemMap";
@@ -4699,7 +4699,7 @@ class Mission
 						};
 					};
 					id=372;
-					type="I_soldier_F";
+					type="CUP_I_GUE_Soldier_AKS74";
 					atlOffset=-241.92105;
 					class CustomAttributes
 					{
@@ -4766,7 +4766,7 @@ class Mission
 						{
 							class uniform
 							{
-								typeName="U_I_CombatUniform";
+								typeName="CUP_U_I_GUE_WorkU_02";
 								isBackpack=0;
 							};
 							map="ItemMap";
@@ -4776,7 +4776,7 @@ class Mission
 						};
 					};
 					id=374;
-					type="I_soldier_F";
+					type="CUP_I_GUE_Soldier_AKS74";
 					atlOffset=-240.36273;
 					class CustomAttributes
 					{
@@ -4843,7 +4843,7 @@ class Mission
 						{
 							class uniform
 							{
-								typeName="U_I_CombatUniform";
+								typeName="CUP_U_I_GUE_WorkU_02";
 								isBackpack=0;
 							};
 							map="ItemMap";
@@ -4853,7 +4853,7 @@ class Mission
 						};
 					};
 					id=376;
-					type="I_soldier_F";
+					type="CUP_I_GUE_Soldier_AKS74";
 					atlOffset=-238.67618;
 					class CustomAttributes
 					{
@@ -4920,7 +4920,7 @@ class Mission
 						{
 							class uniform
 							{
-								typeName="U_I_CombatUniform";
+								typeName="CUP_U_I_GUE_WorkU_02";
 								isBackpack=0;
 							};
 							map="ItemMap";
@@ -4930,7 +4930,7 @@ class Mission
 						};
 					};
 					id=378;
-					type="I_soldier_F";
+					type="CUP_I_GUE_Soldier_AKS74";
 					atlOffset=-237.24031;
 					class CustomAttributes
 					{
@@ -4997,7 +4997,7 @@ class Mission
 						{
 							class uniform
 							{
-								typeName="U_I_CombatUniform";
+								typeName="CUP_U_I_GUE_WorkU_02";
 								isBackpack=0;
 							};
 							map="ItemMap";
@@ -5007,7 +5007,7 @@ class Mission
 						};
 					};
 					id=380;
-					type="I_soldier_F";
+					type="CUP_I_GUE_Soldier_AKS74";
 					atlOffset=-236.07822;
 					class CustomAttributes
 					{
@@ -5074,7 +5074,7 @@ class Mission
 						{
 							class uniform
 							{
-								typeName="U_I_CombatUniform";
+								typeName="CUP_U_I_GUE_WorkU_02";
 								isBackpack=0;
 							};
 							map="ItemMap";
@@ -5084,7 +5084,7 @@ class Mission
 						};
 					};
 					id=382;
-					type="I_soldier_F";
+					type="CUP_I_GUE_Soldier_AKS74";
 					atlOffset=-234.70917;
 					class CustomAttributes
 					{
@@ -5151,7 +5151,7 @@ class Mission
 						{
 							class uniform
 							{
-								typeName="U_I_CombatUniform";
+								typeName="CUP_U_I_GUE_WorkU_02";
 								isBackpack=0;
 							};
 							map="ItemMap";
@@ -5161,7 +5161,7 @@ class Mission
 						};
 					};
 					id=384;
-					type="I_soldier_F";
+					type="CUP_I_GUE_Soldier_AKS74";
 					atlOffset=-233.68176;
 					class CustomAttributes
 					{
@@ -5228,7 +5228,7 @@ class Mission
 						{
 							class uniform
 							{
-								typeName="U_I_CombatUniform";
+								typeName="CUP_U_I_GUE_WorkU_02";
 								isBackpack=0;
 							};
 							map="ItemMap";
@@ -5238,7 +5238,7 @@ class Mission
 						};
 					};
 					id=386;
-					type="I_soldier_F";
+					type="CUP_I_GUE_Soldier_AKS74";
 					atlOffset=-232.44165;
 					class CustomAttributes
 					{
@@ -5305,7 +5305,7 @@ class Mission
 						{
 							class uniform
 							{
-								typeName="U_I_CombatUniform";
+								typeName="CUP_U_I_GUE_WorkU_02";
 								isBackpack=0;
 							};
 							map="ItemMap";
@@ -5315,7 +5315,7 @@ class Mission
 						};
 					};
 					id=388;
-					type="I_soldier_F";
+					type="CUP_I_GUE_Soldier_AKS74";
 					atlOffset=-228.43112;
 					class CustomAttributes
 					{
@@ -5382,7 +5382,7 @@ class Mission
 						{
 							class uniform
 							{
-								typeName="U_I_CombatUniform";
+								typeName="CUP_U_I_GUE_WorkU_02";
 								isBackpack=0;
 							};
 							map="ItemMap";
@@ -5392,7 +5392,7 @@ class Mission
 						};
 					};
 					id=390;
-					type="I_soldier_F";
+					type="CUP_I_GUE_Soldier_AKS74";
 					atlOffset=-227.51715;
 					class CustomAttributes
 					{
@@ -5459,7 +5459,7 @@ class Mission
 						{
 							class uniform
 							{
-								typeName="U_I_CombatUniform";
+								typeName="CUP_U_I_GUE_WorkU_02";
 								isBackpack=0;
 							};
 							map="ItemMap";
@@ -5469,7 +5469,7 @@ class Mission
 						};
 					};
 					id=392;
-					type="I_soldier_F";
+					type="CUP_I_GUE_Soldier_AKS74";
 					atlOffset=-226.56175;
 					class CustomAttributes
 					{
@@ -5536,7 +5536,7 @@ class Mission
 						{
 							class uniform
 							{
-								typeName="U_I_CombatUniform";
+								typeName="CUP_U_I_GUE_WorkU_02";
 								isBackpack=0;
 							};
 							map="ItemMap";
@@ -5546,7 +5546,7 @@ class Mission
 						};
 					};
 					id=394;
-					type="I_soldier_F";
+					type="CUP_I_GUE_Soldier_AKS74";
 					atlOffset=-225.75694;
 					class CustomAttributes
 					{
@@ -5613,7 +5613,7 @@ class Mission
 						{
 							class uniform
 							{
-								typeName="U_I_CombatUniform";
+								typeName="CUP_U_I_GUE_WorkU_02";
 								isBackpack=0;
 							};
 							map="ItemMap";
@@ -5623,7 +5623,7 @@ class Mission
 						};
 					};
 					id=396;
-					type="I_soldier_F";
+					type="CUP_I_GUE_Soldier_AKS74";
 					atlOffset=-225.07959;
 					class CustomAttributes
 					{
@@ -5690,7 +5690,7 @@ class Mission
 						{
 							class uniform
 							{
-								typeName="U_I_CombatUniform";
+								typeName="CUP_U_I_GUE_WorkU_02";
 								isBackpack=0;
 							};
 							map="ItemMap";
@@ -5700,7 +5700,7 @@ class Mission
 						};
 					};
 					id=398;
-					type="I_soldier_F";
+					type="CUP_I_GUE_Soldier_AKS74";
 					atlOffset=-224.43607;
 					class CustomAttributes
 					{
@@ -5767,7 +5767,7 @@ class Mission
 						{
 							class uniform
 							{
-								typeName="U_I_CombatUniform";
+								typeName="CUP_U_I_GUE_WorkU_02";
 								isBackpack=0;
 							};
 							map="ItemMap";
@@ -5777,7 +5777,7 @@ class Mission
 						};
 					};
 					id=400;
-					type="I_soldier_F";
+					type="CUP_I_GUE_Soldier_AKS74";
 					atlOffset=-224.06364;
 					class CustomAttributes
 					{
@@ -5844,7 +5844,7 @@ class Mission
 						{
 							class uniform
 							{
-								typeName="U_I_CombatUniform";
+								typeName="CUP_U_I_GUE_WorkU_02";
 								isBackpack=0;
 							};
 							map="ItemMap";
@@ -5854,7 +5854,7 @@ class Mission
 						};
 					};
 					id=402;
-					type="I_soldier_F";
+					type="CUP_I_GUE_Soldier_AKS74";
 					atlOffset=-223.62064;
 					class CustomAttributes
 					{
@@ -5921,7 +5921,7 @@ class Mission
 						{
 							class uniform
 							{
-								typeName="U_I_CombatUniform";
+								typeName="CUP_U_I_GUE_WorkU_02";
 								isBackpack=0;
 							};
 							map="ItemMap";
@@ -5931,7 +5931,7 @@ class Mission
 						};
 					};
 					id=404;
-					type="I_soldier_F";
+					type="CUP_I_GUE_Soldier_AKS74";
 					atlOffset=-228.65959;
 					class CustomAttributes
 					{
@@ -5998,7 +5998,7 @@ class Mission
 						{
 							class uniform
 							{
-								typeName="U_I_CombatUniform";
+								typeName="CUP_U_I_GUE_WorkU_02";
 								isBackpack=0;
 							};
 							map="ItemMap";
@@ -6008,7 +6008,7 @@ class Mission
 						};
 					};
 					id=406;
-					type="I_soldier_F";
+					type="CUP_I_GUE_Soldier_AKS74";
 					atlOffset=-227.7211;
 					class CustomAttributes
 					{
@@ -6075,7 +6075,7 @@ class Mission
 						{
 							class uniform
 							{
-								typeName="U_I_CombatUniform";
+								typeName="CUP_U_I_GUE_WorkU_02";
 								isBackpack=0;
 							};
 							map="ItemMap";
@@ -6085,7 +6085,7 @@ class Mission
 						};
 					};
 					id=408;
-					type="I_soldier_F";
+					type="CUP_I_GUE_Soldier_AKS74";
 					atlOffset=-226.74976;
 					class CustomAttributes
 					{
@@ -6152,7 +6152,7 @@ class Mission
 						{
 							class uniform
 							{
-								typeName="U_I_CombatUniform";
+								typeName="CUP_U_I_GUE_WorkU_02";
 								isBackpack=0;
 							};
 							map="ItemMap";
@@ -6162,7 +6162,7 @@ class Mission
 						};
 					};
 					id=410;
-					type="I_soldier_F";
+					type="CUP_I_GUE_Soldier_AKS74";
 					atlOffset=-225.95367;
 					class CustomAttributes
 					{
@@ -6229,7 +6229,7 @@ class Mission
 						{
 							class uniform
 							{
-								typeName="U_I_CombatUniform";
+								typeName="CUP_U_I_GUE_WorkU_02";
 								isBackpack=0;
 							};
 							map="ItemMap";
@@ -6239,7 +6239,7 @@ class Mission
 						};
 					};
 					id=412;
-					type="I_soldier_F";
+					type="CUP_I_GUE_Soldier_AKS74";
 					atlOffset=-225.30521;
 					class CustomAttributes
 					{
@@ -6306,7 +6306,7 @@ class Mission
 						{
 							class uniform
 							{
-								typeName="U_I_CombatUniform";
+								typeName="CUP_U_I_GUE_WorkU_02";
 								isBackpack=0;
 							};
 							map="ItemMap";
@@ -6316,7 +6316,7 @@ class Mission
 						};
 					};
 					id=414;
-					type="I_soldier_F";
+					type="CUP_I_GUE_Soldier_AKS74";
 					atlOffset=-224.66545;
 					class CustomAttributes
 					{
@@ -6383,7 +6383,7 @@ class Mission
 						{
 							class uniform
 							{
-								typeName="U_I_CombatUniform";
+								typeName="CUP_U_I_GUE_WorkU_02";
 								isBackpack=0;
 							};
 							map="ItemMap";
@@ -6393,7 +6393,7 @@ class Mission
 						};
 					};
 					id=416;
-					type="I_soldier_F";
+					type="CUP_I_GUE_Soldier_AKS74";
 					atlOffset=-224.28737;
 					class CustomAttributes
 					{
@@ -6460,7 +6460,7 @@ class Mission
 						{
 							class uniform
 							{
-								typeName="U_I_CombatUniform";
+								typeName="CUP_U_I_GUE_WorkU_02";
 								isBackpack=0;
 							};
 							map="ItemMap";
@@ -6470,7 +6470,7 @@ class Mission
 						};
 					};
 					id=418;
-					type="I_soldier_F";
+					type="CUP_I_GUE_Soldier_AKS74";
 					atlOffset=-223.84438;
 					class CustomAttributes
 					{
@@ -6537,7 +6537,7 @@ class Mission
 						{
 							class uniform
 							{
-								typeName="U_I_CombatUniform";
+								typeName="CUP_U_I_GUE_WorkU_02";
 								isBackpack=0;
 							};
 							map="ItemMap";
@@ -6547,7 +6547,7 @@ class Mission
 						};
 					};
 					id=420;
-					type="I_soldier_F";
+					type="CUP_I_GUE_Soldier_AKS74";
 					atlOffset=-229.00117;
 					class CustomAttributes
 					{
@@ -6614,7 +6614,7 @@ class Mission
 						{
 							class uniform
 							{
-								typeName="U_I_CombatUniform";
+								typeName="CUP_U_I_GUE_WorkU_02";
 								isBackpack=0;
 							};
 							map="ItemMap";
@@ -6624,7 +6624,7 @@ class Mission
 						};
 					};
 					id=422;
-					type="I_soldier_F";
+					type="CUP_I_GUE_Soldier_AKS74";
 					atlOffset=-228.08952;
 					class CustomAttributes
 					{
@@ -6691,7 +6691,7 @@ class Mission
 						{
 							class uniform
 							{
-								typeName="U_I_CombatUniform";
+								typeName="CUP_U_I_GUE_WorkU_02";
 								isBackpack=0;
 							};
 							map="ItemMap";
@@ -6701,7 +6701,7 @@ class Mission
 						};
 					};
 					id=424;
-					type="I_soldier_F";
+					type="CUP_I_GUE_Soldier_AKS74";
 					atlOffset=-227.1331;
 					class CustomAttributes
 					{
@@ -6768,7 +6768,7 @@ class Mission
 						{
 							class uniform
 							{
-								typeName="U_I_CombatUniform";
+								typeName="CUP_U_I_GUE_WorkU_02";
 								isBackpack=0;
 							};
 							map="ItemMap";
@@ -6778,7 +6778,7 @@ class Mission
 						};
 					};
 					id=426;
-					type="I_soldier_F";
+					type="CUP_I_GUE_Soldier_AKS74";
 					atlOffset=-226.31656;
 					class CustomAttributes
 					{
@@ -6845,7 +6845,7 @@ class Mission
 						{
 							class uniform
 							{
-								typeName="U_I_CombatUniform";
+								typeName="CUP_U_I_GUE_WorkU_02";
 								isBackpack=0;
 							};
 							map="ItemMap";
@@ -6855,7 +6855,7 @@ class Mission
 						};
 					};
 					id=428;
-					type="I_soldier_F";
+					type="CUP_I_GUE_Soldier_AKS74";
 					atlOffset=-225.65823;
 					class CustomAttributes
 					{
@@ -6922,7 +6922,7 @@ class Mission
 						{
 							class uniform
 							{
-								typeName="U_I_CombatUniform";
+								typeName="CUP_U_I_GUE_WorkU_02";
 								isBackpack=0;
 							};
 							map="ItemMap";
@@ -6932,7 +6932,7 @@ class Mission
 						};
 					};
 					id=430;
-					type="I_soldier_F";
+					type="CUP_I_GUE_Soldier_AKS74";
 					atlOffset=-225.01636;
 					class CustomAttributes
 					{
@@ -6999,7 +6999,7 @@ class Mission
 						{
 							class uniform
 							{
-								typeName="U_I_CombatUniform";
+								typeName="CUP_U_I_GUE_WorkU_02";
 								isBackpack=0;
 							};
 							map="ItemMap";
@@ -7009,7 +7009,7 @@ class Mission
 						};
 					};
 					id=432;
-					type="I_soldier_F";
+					type="CUP_I_GUE_Soldier_AKS74";
 					atlOffset=-224.62836;
 					class CustomAttributes
 					{
@@ -7076,7 +7076,7 @@ class Mission
 						{
 							class uniform
 							{
-								typeName="U_I_CombatUniform";
+								typeName="CUP_U_I_GUE_WorkU_02";
 								isBackpack=0;
 							};
 							map="ItemMap";
@@ -7086,7 +7086,7 @@ class Mission
 						};
 					};
 					id=434;
-					type="I_soldier_F";
+					type="CUP_I_GUE_Soldier_AKS74";
 					atlOffset=-224.14862;
 					class CustomAttributes
 					{
@@ -7153,7 +7153,7 @@ class Mission
 						{
 							class uniform
 							{
-								typeName="U_I_CombatUniform";
+								typeName="CUP_U_I_GUE_WorkU_02";
 								isBackpack=0;
 							};
 							map="ItemMap";
@@ -7163,7 +7163,7 @@ class Mission
 						};
 					};
 					id=436;
-					type="I_soldier_F";
+					type="CUP_I_GUE_Soldier_AKS74";
 					atlOffset=-229.40973;
 					class CustomAttributes
 					{
@@ -7230,7 +7230,7 @@ class Mission
 						{
 							class uniform
 							{
-								typeName="U_I_CombatUniform";
+								typeName="CUP_U_I_GUE_WorkU_02";
 								isBackpack=0;
 							};
 							map="ItemMap";
@@ -7240,7 +7240,7 @@ class Mission
 						};
 					};
 					id=438;
-					type="I_soldier_F";
+					type="CUP_I_GUE_Soldier_AKS74";
 					atlOffset=-228.48175;
 					class CustomAttributes
 					{
@@ -7307,7 +7307,7 @@ class Mission
 						{
 							class uniform
 							{
-								typeName="U_I_CombatUniform";
+								typeName="CUP_U_I_GUE_WorkU_02";
 								isBackpack=0;
 							};
 							map="ItemMap";
@@ -7317,7 +7317,7 @@ class Mission
 						};
 					};
 					id=440;
-					type="I_soldier_F";
+					type="CUP_I_GUE_Soldier_AKS74";
 					atlOffset=-227.52118;
 					class CustomAttributes
 					{
@@ -7384,7 +7384,7 @@ class Mission
 						{
 							class uniform
 							{
-								typeName="U_I_CombatUniform";
+								typeName="CUP_U_I_GUE_WorkU_02";
 								isBackpack=0;
 							};
 							map="ItemMap";
@@ -7394,7 +7394,7 @@ class Mission
 						};
 					};
 					id=442;
-					type="I_soldier_F";
+					type="CUP_I_GUE_Soldier_AKS74";
 					atlOffset=-226.70407;
 					class CustomAttributes
 					{
@@ -7461,7 +7461,7 @@ class Mission
 						{
 							class uniform
 							{
-								typeName="U_I_CombatUniform";
+								typeName="CUP_U_I_GUE_WorkU_02";
 								isBackpack=0;
 							};
 							map="ItemMap";
@@ -7471,7 +7471,7 @@ class Mission
 						};
 					};
 					id=444;
-					type="I_soldier_F";
+					type="CUP_I_GUE_Soldier_AKS74";
 					atlOffset=-226.03572;
 					class CustomAttributes
 					{
@@ -7538,7 +7538,7 @@ class Mission
 						{
 							class uniform
 							{
-								typeName="U_I_CombatUniform";
+								typeName="CUP_U_I_GUE_WorkU_02";
 								isBackpack=0;
 							};
 							map="ItemMap";
@@ -7548,7 +7548,7 @@ class Mission
 						};
 					};
 					id=446;
-					type="I_soldier_F";
+					type="CUP_I_GUE_Soldier_AKS74";
 					atlOffset=-225.36646;
 					class CustomAttributes
 					{
@@ -7615,7 +7615,7 @@ class Mission
 						{
 							class uniform
 							{
-								typeName="U_I_CombatUniform";
+								typeName="CUP_U_I_GUE_WorkU_02";
 								isBackpack=0;
 							};
 							map="ItemMap";
@@ -7625,7 +7625,7 @@ class Mission
 						};
 					};
 					id=448;
-					type="I_soldier_F";
+					type="CUP_I_GUE_Soldier_AKS74";
 					atlOffset=-224.98788;
 					class CustomAttributes
 					{
@@ -7692,7 +7692,7 @@ class Mission
 						{
 							class uniform
 							{
-								typeName="U_I_CombatUniform";
+								typeName="CUP_U_I_GUE_WorkU_02";
 								isBackpack=0;
 							};
 							map="ItemMap";
@@ -7702,7 +7702,7 @@ class Mission
 						};
 					};
 					id=450;
-					type="I_soldier_F";
+					type="CUP_I_GUE_Soldier_AKS74";
 					atlOffset=-224.51309;
 					class CustomAttributes
 					{
@@ -7769,7 +7769,7 @@ class Mission
 						{
 							class uniform
 							{
-								typeName="U_I_CombatUniform";
+								typeName="CUP_U_I_GUE_WorkU_02";
 								isBackpack=0;
 							};
 							map="ItemMap";
@@ -7779,7 +7779,7 @@ class Mission
 						};
 					};
 					id=452;
-					type="I_soldier_F";
+					type="CUP_I_GUE_Soldier_AKS74";
 					atlOffset=-229.96251;
 					class CustomAttributes
 					{
@@ -7846,7 +7846,7 @@ class Mission
 						{
 							class uniform
 							{
-								typeName="U_I_CombatUniform";
+								typeName="CUP_U_I_GUE_WorkU_02";
 								isBackpack=0;
 							};
 							map="ItemMap";
@@ -7856,7 +7856,7 @@ class Mission
 						};
 					};
 					id=454;
-					type="I_soldier_F";
+					type="CUP_I_GUE_Soldier_AKS74";
 					atlOffset=-229.0466;
 					class CustomAttributes
 					{
@@ -7923,7 +7923,7 @@ class Mission
 						{
 							class uniform
 							{
-								typeName="U_I_CombatUniform";
+								typeName="CUP_U_I_GUE_WorkU_02";
 								isBackpack=0;
 							};
 							map="ItemMap";
@@ -7933,7 +7933,7 @@ class Mission
 						};
 					};
 					id=456;
-					type="I_soldier_F";
+					type="CUP_I_GUE_Soldier_AKS74";
 					atlOffset=-228.08434;
 					class CustomAttributes
 					{
@@ -8000,7 +8000,7 @@ class Mission
 						{
 							class uniform
 							{
-								typeName="U_I_CombatUniform";
+								typeName="CUP_U_I_GUE_WorkU_02";
 								isBackpack=0;
 							};
 							map="ItemMap";
@@ -8010,7 +8010,7 @@ class Mission
 						};
 					};
 					id=458;
-					type="I_soldier_F";
+					type="CUP_I_GUE_Soldier_AKS74";
 					atlOffset=-227.25957;
 					class CustomAttributes
 					{
@@ -8077,7 +8077,7 @@ class Mission
 						{
 							class uniform
 							{
-								typeName="U_I_CombatUniform";
+								typeName="CUP_U_I_GUE_WorkU_02";
 								isBackpack=0;
 							};
 							map="ItemMap";
@@ -8087,7 +8087,7 @@ class Mission
 						};
 					};
 					id=460;
-					type="I_soldier_F";
+					type="CUP_I_GUE_Soldier_AKS74";
 					atlOffset=-226.59386;
 					class CustomAttributes
 					{
@@ -8154,7 +8154,7 @@ class Mission
 						{
 							class uniform
 							{
-								typeName="U_I_CombatUniform";
+								typeName="CUP_U_I_GUE_WorkU_02";
 								isBackpack=0;
 							};
 							map="ItemMap";
@@ -8164,7 +8164,7 @@ class Mission
 						};
 					};
 					id=462;
-					type="I_soldier_F";
+					type="CUP_I_GUE_Soldier_AKS74";
 					atlOffset=-225.91641;
 					class CustomAttributes
 					{
@@ -8231,7 +8231,7 @@ class Mission
 						{
 							class uniform
 							{
-								typeName="U_I_CombatUniform";
+								typeName="CUP_U_I_GUE_WorkU_02";
 								isBackpack=0;
 							};
 							map="ItemMap";
@@ -8241,7 +8241,7 @@ class Mission
 						};
 					};
 					id=464;
-					type="I_soldier_F";
+					type="CUP_I_GUE_Soldier_AKS74";
 					atlOffset=-225.51405;
 					class CustomAttributes
 					{
@@ -8308,7 +8308,7 @@ class Mission
 						{
 							class uniform
 							{
-								typeName="U_I_CombatUniform";
+								typeName="CUP_U_I_GUE_WorkU_02";
 								isBackpack=0;
 							};
 							map="ItemMap";
@@ -8318,7 +8318,7 @@ class Mission
 						};
 					};
 					id=466;
-					type="I_soldier_F";
+					type="CUP_I_GUE_Soldier_AKS74";
 					atlOffset=-225.00691;
 					class CustomAttributes
 					{
@@ -8385,7 +8385,7 @@ class Mission
 						{
 							class uniform
 							{
-								typeName="U_I_CombatUniform";
+								typeName="CUP_U_I_GUE_WorkU_02";
 								isBackpack=0;
 							};
 							map="ItemMap";
@@ -8395,7 +8395,7 @@ class Mission
 						};
 					};
 					id=468;
-					type="I_soldier_F";
+					type="CUP_I_GUE_Soldier_AKS74";
 					atlOffset=-230.3716;
 					class CustomAttributes
 					{
@@ -8462,7 +8462,7 @@ class Mission
 						{
 							class uniform
 							{
-								typeName="U_I_CombatUniform";
+								typeName="CUP_U_I_GUE_WorkU_02";
 								isBackpack=0;
 							};
 							map="ItemMap";
@@ -8472,7 +8472,7 @@ class Mission
 						};
 					};
 					id=470;
-					type="I_soldier_F";
+					type="CUP_I_GUE_Soldier_AKS74";
 					atlOffset=-229.42496;
 					class CustomAttributes
 					{
@@ -8539,7 +8539,7 @@ class Mission
 						{
 							class uniform
 							{
-								typeName="U_I_CombatUniform";
+								typeName="CUP_U_I_GUE_WorkU_02";
 								isBackpack=0;
 							};
 							map="ItemMap";
@@ -8549,7 +8549,7 @@ class Mission
 						};
 					};
 					id=472;
-					type="I_soldier_F";
+					type="CUP_I_GUE_Soldier_AKS74";
 					atlOffset=-228.466;
 					class CustomAttributes
 					{
@@ -8616,7 +8616,7 @@ class Mission
 						{
 							class uniform
 							{
-								typeName="U_I_CombatUniform";
+								typeName="CUP_U_I_GUE_WorkU_02";
 								isBackpack=0;
 							};
 							map="ItemMap";
@@ -8626,7 +8626,7 @@ class Mission
 						};
 					};
 					id=474;
-					type="I_soldier_F";
+					type="CUP_I_GUE_Soldier_AKS74";
 					atlOffset=-227.64066;
 					class CustomAttributes
 					{
@@ -8693,7 +8693,7 @@ class Mission
 						{
 							class uniform
 							{
-								typeName="U_I_CombatUniform";
+								typeName="CUP_U_I_GUE_WorkU_02";
 								isBackpack=0;
 							};
 							map="ItemMap";
@@ -8703,7 +8703,7 @@ class Mission
 						};
 					};
 					id=476;
-					type="I_soldier_F";
+					type="CUP_I_GUE_Soldier_AKS74";
 					atlOffset=-226.96796;
 					class CustomAttributes
 					{
@@ -8770,7 +8770,7 @@ class Mission
 						{
 							class uniform
 							{
-								typeName="U_I_CombatUniform";
+								typeName="CUP_U_I_GUE_WorkU_02";
 								isBackpack=0;
 							};
 							map="ItemMap";
@@ -8780,7 +8780,7 @@ class Mission
 						};
 					};
 					id=478;
-					type="I_soldier_F";
+					type="CUP_I_GUE_Soldier_AKS74";
 					atlOffset=-226.31612;
 					class CustomAttributes
 					{
@@ -8847,7 +8847,7 @@ class Mission
 						{
 							class uniform
 							{
-								typeName="U_I_CombatUniform";
+								typeName="CUP_U_I_GUE_WorkU_02";
 								isBackpack=0;
 							};
 							map="ItemMap";
@@ -8857,7 +8857,7 @@ class Mission
 						};
 					};
 					id=480;
-					type="I_soldier_F";
+					type="CUP_I_GUE_Soldier_AKS74";
 					atlOffset=-225.93956;
 					class CustomAttributes
 					{
@@ -8924,7 +8924,7 @@ class Mission
 						{
 							class uniform
 							{
-								typeName="U_I_CombatUniform";
+								typeName="CUP_U_I_GUE_WorkU_02";
 								isBackpack=0;
 							};
 							map="ItemMap";
@@ -8934,7 +8934,7 @@ class Mission
 						};
 					};
 					id=482;
-					type="I_soldier_F";
+					type="CUP_I_GUE_Soldier_AKS74";
 					atlOffset=-225.44861;
 					class CustomAttributes
 					{
@@ -9001,7 +9001,7 @@ class Mission
 						{
 							class uniform
 							{
-								typeName="U_I_CombatUniform";
+								typeName="CUP_U_I_GUE_WorkU_02";
 								isBackpack=0;
 							};
 							map="ItemMap";
@@ -9011,7 +9011,7 @@ class Mission
 						};
 					};
 					id=484;
-					type="I_soldier_F";
+					type="CUP_I_GUE_Soldier_AKS74";
 					atlOffset=-230.90686;
 					class CustomAttributes
 					{
@@ -9078,7 +9078,7 @@ class Mission
 						{
 							class uniform
 							{
-								typeName="U_I_CombatUniform";
+								typeName="CUP_U_I_GUE_WorkU_02";
 								isBackpack=0;
 							};
 							map="ItemMap";
@@ -9088,7 +9088,7 @@ class Mission
 						};
 					};
 					id=486;
-					type="I_soldier_F";
+					type="CUP_I_GUE_Soldier_AKS74";
 					atlOffset=-229.96687;
 					class CustomAttributes
 					{
@@ -9155,7 +9155,7 @@ class Mission
 						{
 							class uniform
 							{
-								typeName="U_I_CombatUniform";
+								typeName="CUP_U_I_GUE_WorkU_02";
 								isBackpack=0;
 							};
 							map="ItemMap";
@@ -9165,7 +9165,7 @@ class Mission
 						};
 					};
 					id=488;
-					type="I_soldier_F";
+					type="CUP_I_GUE_Soldier_AKS74";
 					atlOffset=-228.98779;
 					class CustomAttributes
 					{
@@ -9232,7 +9232,7 @@ class Mission
 						{
 							class uniform
 							{
-								typeName="U_I_CombatUniform";
+								typeName="CUP_U_I_GUE_WorkU_02";
 								isBackpack=0;
 							};
 							map="ItemMap";
@@ -9242,7 +9242,7 @@ class Mission
 						};
 					};
 					id=490;
-					type="I_soldier_F";
+					type="CUP_I_GUE_Soldier_AKS74";
 					atlOffset=-228.1521;
 					class CustomAttributes
 					{
@@ -9309,7 +9309,7 @@ class Mission
 						{
 							class uniform
 							{
-								typeName="U_I_CombatUniform";
+								typeName="CUP_U_I_GUE_WorkU_02";
 								isBackpack=0;
 							};
 							map="ItemMap";
@@ -9319,7 +9319,7 @@ class Mission
 						};
 					};
 					id=492;
-					type="I_soldier_F";
+					type="CUP_I_GUE_Soldier_AKS74";
 					atlOffset=-227.48775;
 					class CustomAttributes
 					{
@@ -9386,7 +9386,7 @@ class Mission
 						{
 							class uniform
 							{
-								typeName="U_I_CombatUniform";
+								typeName="CUP_U_I_GUE_WorkU_02";
 								isBackpack=0;
 							};
 							map="ItemMap";
@@ -9396,7 +9396,7 @@ class Mission
 						};
 					};
 					id=494;
-					type="I_soldier_F";
+					type="CUP_I_GUE_Soldier_AKS74";
 					atlOffset=-226.83487;
 					class CustomAttributes
 					{
@@ -9463,7 +9463,7 @@ class Mission
 						{
 							class uniform
 							{
-								typeName="U_I_CombatUniform";
+								typeName="CUP_U_I_GUE_WorkU_02";
 								isBackpack=0;
 							};
 							map="ItemMap";
@@ -9473,7 +9473,7 @@ class Mission
 						};
 					};
 					id=496;
-					type="I_soldier_F";
+					type="CUP_I_GUE_Soldier_AKS74";
 					atlOffset=-226.46249;
 					class CustomAttributes
 					{
@@ -9540,7 +9540,7 @@ class Mission
 						{
 							class uniform
 							{
-								typeName="U_I_CombatUniform";
+								typeName="CUP_U_I_GUE_WorkU_02";
 								isBackpack=0;
 							};
 							map="ItemMap";
@@ -9550,7 +9550,7 @@ class Mission
 						};
 					};
 					id=498;
-					type="I_soldier_F";
+					type="CUP_I_GUE_Soldier_AKS74";
 					atlOffset=-225.97778;
 					class CustomAttributes
 					{
@@ -9617,7 +9617,7 @@ class Mission
 						{
 							class uniform
 							{
-								typeName="U_I_CombatUniform";
+								typeName="CUP_U_I_GUE_WorkU_02";
 								isBackpack=0;
 							};
 							map="ItemMap";
@@ -9627,7 +9627,7 @@ class Mission
 						};
 					};
 					id=500;
-					type="I_soldier_F";
+					type="CUP_I_GUE_Soldier_AKS74";
 					atlOffset=-231.4455;
 					class CustomAttributes
 					{
@@ -9694,7 +9694,7 @@ class Mission
 						{
 							class uniform
 							{
-								typeName="U_I_CombatUniform";
+								typeName="CUP_U_I_GUE_WorkU_02";
 								isBackpack=0;
 							};
 							map="ItemMap";
@@ -9704,7 +9704,7 @@ class Mission
 						};
 					};
 					id=502;
-					type="I_soldier_F";
+					type="CUP_I_GUE_Soldier_AKS74";
 					atlOffset=-230.50449;
 					class CustomAttributes
 					{
@@ -9771,7 +9771,7 @@ class Mission
 						{
 							class uniform
 							{
-								typeName="U_I_CombatUniform";
+								typeName="CUP_U_I_GUE_WorkU_02";
 								isBackpack=0;
 							};
 							map="ItemMap";
@@ -9781,7 +9781,7 @@ class Mission
 						};
 					};
 					id=504;
-					type="I_soldier_F";
+					type="CUP_I_GUE_Soldier_AKS74";
 					atlOffset=-229.52551;
 					class CustomAttributes
 					{
@@ -9848,7 +9848,7 @@ class Mission
 						{
 							class uniform
 							{
-								typeName="U_I_CombatUniform";
+								typeName="CUP_U_I_GUE_WorkU_02";
 								isBackpack=0;
 							};
 							map="ItemMap";
@@ -9858,7 +9858,7 @@ class Mission
 						};
 					};
 					id=506;
-					type="I_soldier_F";
+					type="CUP_I_GUE_Soldier_AKS74";
 					atlOffset=-228.67815;
 					class CustomAttributes
 					{
@@ -9925,7 +9925,7 @@ class Mission
 						{
 							class uniform
 							{
-								typeName="U_I_CombatUniform";
+								typeName="CUP_U_I_GUE_WorkU_02";
 								isBackpack=0;
 							};
 							map="ItemMap";
@@ -9935,7 +9935,7 @@ class Mission
 						};
 					};
 					id=508;
-					type="I_soldier_F";
+					type="CUP_I_GUE_Soldier_AKS74";
 					atlOffset=-227.98975;
 					class CustomAttributes
 					{
@@ -10002,7 +10002,7 @@ class Mission
 						{
 							class uniform
 							{
-								typeName="U_I_CombatUniform";
+								typeName="CUP_U_I_GUE_WorkU_02";
 								isBackpack=0;
 							};
 							map="ItemMap";
@@ -10012,7 +10012,7 @@ class Mission
 						};
 					};
 					id=510;
-					type="I_soldier_F";
+					type="CUP_I_GUE_Soldier_AKS74";
 					atlOffset=-227.31488;
 					class CustomAttributes
 					{
@@ -10079,7 +10079,7 @@ class Mission
 						{
 							class uniform
 							{
-								typeName="U_I_CombatUniform";
+								typeName="CUP_U_I_GUE_WorkU_02";
 								isBackpack=0;
 							};
 							map="ItemMap";
@@ -10089,7 +10089,7 @@ class Mission
 						};
 					};
 					id=512;
-					type="I_soldier_F";
+					type="CUP_I_GUE_Soldier_AKS74";
 					atlOffset=-226.9269;
 					class CustomAttributes
 					{
@@ -10156,7 +10156,7 @@ class Mission
 						{
 							class uniform
 							{
-								typeName="U_I_CombatUniform";
+								typeName="CUP_U_I_GUE_WorkU_02";
 								isBackpack=0;
 							};
 							map="ItemMap";
@@ -10166,7 +10166,7 @@ class Mission
 						};
 					};
 					id=514;
-					type="I_soldier_F";
+					type="CUP_I_GUE_Soldier_AKS74";
 					atlOffset=-226.42963;
 					class CustomAttributes
 					{
@@ -10233,7 +10233,7 @@ class Mission
 						{
 							class uniform
 							{
-								typeName="U_I_CombatUniform";
+								typeName="CUP_U_I_GUE_WorkU_02";
 								isBackpack=0;
 							};
 							map="ItemMap";
@@ -10243,7 +10243,7 @@ class Mission
 						};
 					};
 					id=516;
-					type="I_soldier_F";
+					type="CUP_I_GUE_Soldier_AKS74";
 					atlOffset=-242.24614;
 					class CustomAttributes
 					{
@@ -10310,7 +10310,7 @@ class Mission
 						{
 							class uniform
 							{
-								typeName="U_I_CombatUniform";
+								typeName="CUP_U_I_GUE_WorkU_02";
 								isBackpack=0;
 							};
 							map="ItemMap";
@@ -10320,7 +10320,7 @@ class Mission
 						};
 					};
 					id=518;
-					type="I_soldier_F";
+					type="CUP_I_GUE_Soldier_AKS74";
 					atlOffset=-240.72176;
 					class CustomAttributes
 					{
@@ -10387,7 +10387,7 @@ class Mission
 						{
 							class uniform
 							{
-								typeName="U_I_CombatUniform";
+								typeName="CUP_U_I_GUE_WorkU_02";
 								isBackpack=0;
 							};
 							map="ItemMap";
@@ -10397,7 +10397,7 @@ class Mission
 						};
 					};
 					id=520;
-					type="I_soldier_F";
+					type="CUP_I_GUE_Soldier_AKS74";
 					atlOffset=-239.11154;
 					class CustomAttributes
 					{
@@ -10464,7 +10464,7 @@ class Mission
 						{
 							class uniform
 							{
-								typeName="U_I_CombatUniform";
+								typeName="CUP_U_I_GUE_WorkU_02";
 								isBackpack=0;
 							};
 							map="ItemMap";
@@ -10474,7 +10474,7 @@ class Mission
 						};
 					};
 					id=522;
-					type="I_soldier_F";
+					type="CUP_I_GUE_Soldier_AKS74";
 					atlOffset=-237.83978;
 					class CustomAttributes
 					{
@@ -10541,7 +10541,7 @@ class Mission
 						{
 							class uniform
 							{
-								typeName="U_I_CombatUniform";
+								typeName="CUP_U_I_GUE_WorkU_02";
 								isBackpack=0;
 							};
 							map="ItemMap";
@@ -10551,7 +10551,7 @@ class Mission
 						};
 					};
 					id=524;
-					type="I_soldier_F";
+					type="CUP_I_GUE_Soldier_AKS74";
 					atlOffset=-236.79544;
 					class CustomAttributes
 					{
@@ -10618,7 +10618,7 @@ class Mission
 						{
 							class uniform
 							{
-								typeName="U_I_CombatUniform";
+								typeName="CUP_U_I_GUE_WorkU_02";
 								isBackpack=0;
 							};
 							map="ItemMap";
@@ -10628,7 +10628,7 @@ class Mission
 						};
 					};
 					id=526;
-					type="I_soldier_F";
+					type="CUP_I_GUE_Soldier_AKS74";
 					atlOffset=-235.50304;
 					class CustomAttributes
 					{
@@ -10695,7 +10695,7 @@ class Mission
 						{
 							class uniform
 							{
-								typeName="U_I_CombatUniform";
+								typeName="CUP_U_I_GUE_WorkU_02";
 								isBackpack=0;
 							};
 							map="ItemMap";
@@ -10705,7 +10705,7 @@ class Mission
 						};
 					};
 					id=528;
-					type="I_soldier_F";
+					type="CUP_I_GUE_Soldier_AKS74";
 					atlOffset=-234.50522;
 					class CustomAttributes
 					{
@@ -10772,7 +10772,7 @@ class Mission
 						{
 							class uniform
 							{
-								typeName="U_I_CombatUniform";
+								typeName="CUP_U_I_GUE_WorkU_02";
 								isBackpack=0;
 							};
 							map="ItemMap";
@@ -10782,7 +10782,7 @@ class Mission
 						};
 					};
 					id=530;
-					type="I_soldier_F";
+					type="CUP_I_GUE_Soldier_AKS74";
 					atlOffset=-233.29546;
 					class CustomAttributes
 					{
@@ -10849,7 +10849,7 @@ class Mission
 						{
 							class uniform
 							{
-								typeName="U_I_CombatUniform";
+								typeName="CUP_U_I_GUE_WorkU_02";
 								isBackpack=0;
 							};
 							map="ItemMap";
@@ -10859,7 +10859,7 @@ class Mission
 						};
 					};
 					id=532;
-					type="I_soldier_F";
+					type="CUP_I_GUE_Soldier_AKS74";
 					atlOffset=-242.37894;
 					class CustomAttributes
 					{
@@ -10926,7 +10926,7 @@ class Mission
 						{
 							class uniform
 							{
-								typeName="U_I_CombatUniform";
+								typeName="CUP_U_I_GUE_WorkU_02";
 								isBackpack=0;
 							};
 							map="ItemMap";
@@ -10936,7 +10936,7 @@ class Mission
 						};
 					};
 					id=534;
-					type="I_soldier_F";
+					type="CUP_I_GUE_Soldier_AKS74";
 					atlOffset=-240.9332;
 					class CustomAttributes
 					{
@@ -11003,7 +11003,7 @@ class Mission
 						{
 							class uniform
 							{
-								typeName="U_I_CombatUniform";
+								typeName="CUP_U_I_GUE_WorkU_02";
 								isBackpack=0;
 							};
 							map="ItemMap";
@@ -11013,7 +11013,7 @@ class Mission
 						};
 					};
 					id=536;
-					type="I_soldier_F";
+					type="CUP_I_GUE_Soldier_AKS74";
 					atlOffset=-239.35504;
 					class CustomAttributes
 					{
@@ -11080,7 +11080,7 @@ class Mission
 						{
 							class uniform
 							{
-								typeName="U_I_CombatUniform";
+								typeName="CUP_U_I_GUE_WorkU_02";
 								isBackpack=0;
 							};
 							map="ItemMap";
@@ -11090,7 +11090,7 @@ class Mission
 						};
 					};
 					id=538;
-					type="I_soldier_F";
+					type="CUP_I_GUE_Soldier_AKS74";
 					atlOffset=-238.1008;
 					class CustomAttributes
 					{
@@ -11157,7 +11157,7 @@ class Mission
 						{
 							class uniform
 							{
-								typeName="U_I_CombatUniform";
+								typeName="CUP_U_I_GUE_WorkU_02";
 								isBackpack=0;
 							};
 							map="ItemMap";
@@ -11167,7 +11167,7 @@ class Mission
 						};
 					};
 					id=540;
-					type="I_soldier_F";
+					type="CUP_I_GUE_Soldier_AKS74";
 					atlOffset=-237.08496;
 					class CustomAttributes
 					{
@@ -11234,7 +11234,7 @@ class Mission
 						{
 							class uniform
 							{
-								typeName="U_I_CombatUniform";
+								typeName="CUP_U_I_GUE_WorkU_02";
 								isBackpack=0;
 							};
 							map="ItemMap";
@@ -11244,7 +11244,7 @@ class Mission
 						};
 					};
 					id=542;
-					type="I_soldier_F";
+					type="CUP_I_GUE_Soldier_AKS74";
 					atlOffset=-235.9102;
 					class CustomAttributes
 					{
@@ -11311,7 +11311,7 @@ class Mission
 						{
 							class uniform
 							{
-								typeName="U_I_CombatUniform";
+								typeName="CUP_U_I_GUE_WorkU_02";
 								isBackpack=0;
 							};
 							map="ItemMap";
@@ -11321,7 +11321,7 @@ class Mission
 						};
 					};
 					id=544;
-					type="I_soldier_F";
+					type="CUP_I_GUE_Soldier_AKS74";
 					atlOffset=-234.93811;
 					class CustomAttributes
 					{
@@ -11388,7 +11388,7 @@ class Mission
 						{
 							class uniform
 							{
-								typeName="U_I_CombatUniform";
+								typeName="CUP_U_I_GUE_WorkU_02";
 								isBackpack=0;
 							};
 							map="ItemMap";
@@ -11398,7 +11398,7 @@ class Mission
 						};
 					};
 					id=546;
-					type="I_soldier_F";
+					type="CUP_I_GUE_Soldier_AKS74";
 					atlOffset=-233.73407;
 					class CustomAttributes
 					{
@@ -11465,7 +11465,7 @@ class Mission
 						{
 							class uniform
 							{
-								typeName="U_I_CombatUniform";
+								typeName="CUP_U_I_GUE_WorkU_02";
 								isBackpack=0;
 							};
 							map="ItemMap";
@@ -11475,7 +11475,7 @@ class Mission
 						};
 					};
 					id=548;
-					type="I_soldier_F";
+					type="CUP_I_GUE_Soldier_AKS74";
 					atlOffset=-242.62534;
 					class CustomAttributes
 					{
@@ -11542,7 +11542,7 @@ class Mission
 						{
 							class uniform
 							{
-								typeName="U_I_CombatUniform";
+								typeName="CUP_U_I_GUE_WorkU_02";
 								isBackpack=0;
 							};
 							map="ItemMap";
@@ -11552,7 +11552,7 @@ class Mission
 						};
 					};
 					id=550;
-					type="I_soldier_F";
+					type="CUP_I_GUE_Soldier_AKS74";
 					atlOffset=-241.20367;
 					class CustomAttributes
 					{
@@ -11619,7 +11619,7 @@ class Mission
 						{
 							class uniform
 							{
-								typeName="U_I_CombatUniform";
+								typeName="CUP_U_I_GUE_WorkU_02";
 								isBackpack=0;
 							};
 							map="ItemMap";
@@ -11629,7 +11629,7 @@ class Mission
 						};
 					};
 					id=552;
-					type="I_soldier_F";
+					type="CUP_I_GUE_Soldier_AKS74";
 					atlOffset=-239.71628;
 					class CustomAttributes
 					{
@@ -11696,7 +11696,7 @@ class Mission
 						{
 							class uniform
 							{
-								typeName="U_I_CombatUniform";
+								typeName="CUP_U_I_GUE_WorkU_02";
 								isBackpack=0;
 							};
 							map="ItemMap";
@@ -11706,7 +11706,7 @@ class Mission
 						};
 					};
 					id=554;
-					type="I_soldier_F";
+					type="CUP_I_GUE_Soldier_AKS74";
 					atlOffset=-238.54297;
 					class CustomAttributes
 					{
@@ -11773,7 +11773,7 @@ class Mission
 						{
 							class uniform
 							{
-								typeName="U_I_CombatUniform";
+								typeName="CUP_U_I_GUE_WorkU_02";
 								isBackpack=0;
 							};
 							map="ItemMap";
@@ -11783,7 +11783,7 @@ class Mission
 						};
 					};
 					id=556;
-					type="I_soldier_F";
+					type="CUP_I_GUE_Soldier_AKS74";
 					atlOffset=-237.54649;
 					class CustomAttributes
 					{
@@ -11850,7 +11850,7 @@ class Mission
 						{
 							class uniform
 							{
-								typeName="U_I_CombatUniform";
+								typeName="CUP_U_I_GUE_WorkU_02";
 								isBackpack=0;
 							};
 							map="ItemMap";
@@ -11860,7 +11860,7 @@ class Mission
 						};
 					};
 					id=558;
-					type="I_soldier_F";
+					type="CUP_I_GUE_Soldier_AKS74";
 					atlOffset=-236.37018;
 					class CustomAttributes
 					{

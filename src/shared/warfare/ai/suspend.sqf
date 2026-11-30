@@ -16,7 +16,22 @@ SC_fnc_addSuspendedUnit = {
     };
 };
 
-// Takes an AI unit out of the game into the pool (hidden at [0, 0, 10], no simulation); dead bodies are deleted.
+// A dead AI slot unit whose engine respawn (respawnDelay after the death) hasn't happened yet: the respawn needs the
+// body ("Respawn failed - body disappeared" and the slot is lost for good when it is deleted before). After a minute
+// beyond the delay without a respawn the body counts as free.
+SC_var_respawnWaitMargin = 60;
+
+SC_fnc_awaitsRespawn = {
+    params ["_unit"];
+
+    !(alive _unit) &&
+    {!isNil {_unit getVariable "SC_var_unitId"}} &&
+    {!(_unit getVariable ["SC_var_respawned", false])} &&
+    {(time - (_unit getVariable ["SC_var_killedAt", time])) < ((getMissionConfigValue ["respawnDelay", 10]) + SC_var_respawnWaitMargin)}
+};
+
+// Takes an AI unit out of the game into the pool (hidden at [0, 0, 10], no simulation); dead bodies are deleted, a body
+// that still awaits its respawn right after the respawn (SC_fnc_entityRespawned).
 // It leaves its squad (an AI squad keeps its vehicle), _reason is for the AI debug log.
 SC_fnc_suspendUnit = {
     params ["_unit", ["_reason", ""]];
@@ -52,8 +67,12 @@ SC_fnc_suspendUnit = {
                         if ((alive _unit) && {_unit in playableUnits}) then {
                             [_unit, side (group _unit)] call SC_fnc_addSuspendedUnit;
                         } else {
-                            [_unit] call SC_fnc_removeFromGroup;
-                            [_unit] remoteExecCall ["deleteVehicle", _unit];
+                            if ([_unit] call SC_fnc_awaitsRespawn) then {
+                                _unit setVariable ["SC_var_deleteAfterRespawn", true];
+                            } else {
+                                [_unit] call SC_fnc_removeFromGroup;
+                                [_unit] remoteExecCall ["deleteVehicle", _unit];
+                            };
                         };
                         false
                     }

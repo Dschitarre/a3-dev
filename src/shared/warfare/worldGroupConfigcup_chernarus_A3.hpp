@@ -9,6 +9,8 @@ class SC_worldGroupConfig {
     usesCupClasses = 1;
     uavTerminals[] = {"ItemGPS", "ItemGPS", "ItemGPS"};
     defaultNvgs[] = {"", "", ""};
+    binoculars[] = {"Binocular", "CUP_Vector21Nite"};    // everyone / with the marksman perk
+    aiGrenades[] = {"CUP_HandGrenade_M67", "CUP_HandGrenade_RGD5"};
 
     aiUniformFilter[] = {{"CUP_U_"}, {}, {}};
     aiVestFilter[] = {{"CUP_V_"}, {}, {}};

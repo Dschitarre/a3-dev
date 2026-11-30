@@ -124,13 +124,6 @@ SC_fnc_isSafeSpawnTarget = {
 
 SC_var_sides = [west, east, independent];
 
-// loaded DLCs (used to filter the item / vehicle configs)
-SC_var_rfActive = isClass (configFile >> "CfgWeapons" >> "SMG_01_black_RF");
-
-SC_var_lxwsActive = isClass (configFile >> "CfgWeapons" >> "arifle_Velko_lxWS");
-
-SC_var_efActive = isClass (configFile >> "CfgWeapons" >> "ef_hgun_P07_coy");
-
 // world group (vanilla 2035 maps / CUP Chernarus), see SC\worldGroupConfig*.hpp
 SC_var_worldGroupConfig = missionConfigFile >> "SC_worldGroupConfig";
 
@@ -147,3 +140,7 @@ SC_var_wgClassPrefixLength = getNumber (SC_var_worldGroupConfig >> "classPrefixL
 SC_var_wgUavTerminals = getArray (SC_var_worldGroupConfig >> "uavTerminals");
 
 SC_var_wgDefaultNvgs = getArray (SC_var_worldGroupConfig >> "defaultNvgs");
+
+SC_var_wgBinoculars = getArray (SC_var_worldGroupConfig >> "binoculars");
+
+SC_var_wgAiGrenades = getArray (SC_var_worldGroupConfig >> "aiGrenades");

@@ -236,26 +236,46 @@ DM_fnc_equipAi = {
     _unit unassignItem _oldNvg;
     _unit removeItem _oldNvg;
 
-    private _uniformPrefix = ["U_B_", "U_O_"] select (_side == east);
+    // by item type, so any content works (vanilla, DLC, CUP); uniforms only of the unit's side (config side number)
+    private _all = _items + ([_relRoundNumber, _side] call DM_fnc_sideItems);
+    private _ofType = {
+        params ["_type"];
+        _all select {(([_x] call BIS_fnc_itemType) select 1) == _type}
+    };
+    private _sideNumber = [east, west, independent, civilian] find _side;
+    private _uniforms = (["Uniform"] call _ofType) select {
+        (_x find "Wetsuit" == -1) &&
+        {getNumber (configFile >> "CfgVehicles" >> getText (configFile >> "CfgWeapons" >> _x >> "ItemInfo" >> "uniformClass") >> "side") == _sideNumber}
+    };
+    private _vests = (["Vest"] call _ofType) select {_x find "Rebreather" == -1};
+    private _headgear = ["Headgear"] call _ofType;
 
-    _unit forceAddUniform selectRandom (_items select {_x find "Wetsuit" == -1 && {_x select [0, 4] == _uniformPrefix}});
-    _unit addVest selectRandom (_items select {(_x find "vest" != -1 || {_x select [0, 2] == "V_"}) && {_x find "Rebreather" == -1}});
-    _unit addBackpack selectRandom _backpacks;
-    _unit addHeadgear selectRandom (_items select {_x find "helmet" != -1 || {_x select [0, 2] == "H_"}});
+    if (_uniforms isNotEqualTo []) then {_unit forceAddUniform selectRandom _uniforms};
+    if (_vests isNotEqualTo []) then {_unit addVest selectRandom _vests};
+    if (_backpacks isNotEqualTo []) then {_unit addBackpack selectRandom _backpacks};
+    if (_headgear isNotEqualTo []) then {_unit addHeadgear selectRandom _headgear};
 
     if (isPlayer _unit) exitWith {};
 
     [_unit, _relRoundNumber] call DM_fnc_addMedicalItems;
 
-    private _nvg = selectRandom (_items select {_x find "NVGoggles" != -1});
-    _unit addItem _nvg;
-    _unit assignItem _nvg;
+    private _nvgs = ["NVGoggles"] call _ofType;
+
+    if (_nvgs isNotEqualTo []) then {
+        private _nvg = selectRandom _nvgs;
+        _unit addItem _nvg;
+        _unit assignItem _nvg;
+    };
 
     removeAllWeapons _unit;
 
     private _primaryWeapon = selectRandom (_weapons select {(_x call BIS_fnc_itemType) select 1 != "Handgun"});
     [_unit, _primaryWeapon, DM_var_aiMagazines] call DM_fnc_addWeaponWithMagazines;
-    _unit addPrimaryWeaponItem selectRandom (_items select {_x select [0, 6] == "optic_" || {_x find "_o_" != -1}});
+
+    private _compatible = ([_primaryWeapon] call BIS_fnc_compatibleItems) apply {toLowerANSI _x};
+    private _optics = (["AccessorySights"] call _ofType) select {(toLowerANSI _x) in _compatible};
+
+    if (_optics isNotEqualTo []) then {_unit addPrimaryWeaponItem selectRandom _optics};
 
     private _handguns = _weapons select {(_x call BIS_fnc_itemType) select 1 == "Handgun"};
 

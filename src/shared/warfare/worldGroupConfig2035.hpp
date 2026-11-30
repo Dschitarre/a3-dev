@@ -3,12 +3,14 @@
 // Arrays indexed by side use the order of SC_var_sides: west, east, independent.
 class SC_worldGroupConfig {
     name = "2035";                  // key for profile data (loadouts, statistics, perks)
-    filterDlcItems = 1;             // drop *_lxws / *_rf / ef_* config entries when the DLC is not loaded
+    filterDlcItems = 1;             // drop config entries whose class the loaded game doesn't have (DLCs not loaded)
     oneTimeLaunchers = 0;           // re-add single-use launchers after firing
     classPrefixLength = 0;          // prefix skipped when grouping weapons by base name
     usesCupClasses = 0;             // statistics show only sources with (1) / without (0) the "CUP_" prefix
     uavTerminals[] = {"B_UavTerminal", "O_UavTerminal", "I_UavTerminal"};
     defaultNvgs[] = {"NVGoggles", "NVGoggles_OPFOR", "NVGoggles_INDEP"};
+    binoculars[] = {"Binocular", "Rangefinder"};    // everyone / with the marksman perk
+    aiGrenades[] = {"HandGrenade", "MiniGrenade"};
 
     // AI equipment filters: {prefixes (case-insensitive)}, {substrings}, {excluded substrings}
     // a class matches if it has one of the prefixes or contains one of the substrings, and contains no excluded substring

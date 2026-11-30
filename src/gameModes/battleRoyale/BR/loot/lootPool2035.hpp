@@ -289,7 +289,14 @@ class BR_worldPool {
         {"C_Offroad_02_unarmed_F", 2},
         {"C_Offroad_01_comms_F", 1},
         {"C_Van_01_fuel_F", 1},
-        {"C_Truck_02_fuel_F", 1}
+        {"C_Truck_02_fuel_F", 1},
+        {"C_Offroad_lxWS", 2},
+        {"C_Truck_02_cargo_lxWS", 1},
+        {"C_Truck_02_flatbed_lxWS", 1},
+        {"C_Truck_02_racing_lxWS", 1},
+        {"C_Pickup_rf", 2},
+        {"C_Pickup_covered_rf", 1},
+        {"C_Pickup_repair_rf", 1}
     };
     // military vehicles: at military drop spots only (BR_var_militaryVehicleChance)
     military[] = {
@@ -318,20 +325,32 @@ class BR_worldPool {
         {"B_LSV_01_unarmed_F", 1},
         {"O_LSV_02_unarmed_F", 1},
         {"O_Truck_03_transport_F", 1},
-        {"O_Truck_03_covered_F", 1}
+        {"O_Truck_03_covered_F", 1},
+        {"I_Tura_Offroad_armor_lxWS", 1},
+        {"I_Tura_Offroad_armor_armed_lxWS", 1},
+        {"I_G_Pickup_rf", 2},
+        {"O_G_Pickup_rf", 1},
+        {"I_G_Pickup_hmg_rf", 1},
+        {"I_E_Pickup_Covered_rf", 1},
+        {"O_APC_Wheeled_02_unarmed_lxWS", 1},
+        {"EF_O_Gyra_OPF", 1},
+        {"I_Truck_02_cargo_lxWS", 1},
+        {"O_Truck_03_cargo_RF", 1}
     };
     // transport and civilian boats only: no armed boats, submarines or other combat vessels
     boats[] = {
         "C_Rubberboat", "B_Boat_Transport_01_F", "O_Boat_Transport_01_F", "I_Boat_Transport_01_F",
         "I_C_Boat_Transport_01_F", "C_Boat_Civil_01_F", "C_Boat_Civil_01_rescue_F", "C_Boat_Civil_01_police_F",
-        "I_C_Boat_Transport_02_F", "C_Boat_Transport_02_F", "C_Scooter_Transport_01_F"
+        "I_C_Boat_Transport_02_F", "C_Boat_Transport_02_F", "C_Scooter_Transport_01_F",
+        "EF_B_CombatBoat_Unarmed_NATO", "EF_I_CombatBoat_Unarmed_AAF", "EF_B_Lifeboat_MJTF_Des"
     };
     // unarmed civilian/light transport helicopters only; attack and dynamic-loadout variants stay excluded
     helis[] = {
         "C_Heli_Light_01_civil_F", "I_C_Heli_Light_01_civil_F", "I_Heli_light_03_unarmed_F",
         "I_E_Heli_light_03_unarmed_F", "O_Heli_Light_02_unarmed_F", "B_Heli_Transport_01_unarmed_F",
         "I_Heli_Transport_02_F", "C_IDAP_Heli_Transport_02_F", "B_Heli_Transport_03_unarmed_F",
-        "O_Heli_Transport_04_covered_F", "O_Heli_Transport_04_bench_F"
+        "O_Heli_Transport_04_covered_F", "O_Heli_Transport_04_bench_F", "C_Heli_EC_01A_civ_RF", "C_Heli_EC_01_civ_RF",
+        "C_Heli_EC_04_rescue_RF", "B_Heli_EC_04_military_RF", "I_Heli_EC_01A_military_RF", "B_ION_Heli_Light_02_unarmed_lxWS"
     };
     aircraft[] = {"B_T_VTOL_01_infantry_F", "O_T_VTOL_02_infantry_F", "C_Plane_Civil_01_F"};
     startUniforms[] = {

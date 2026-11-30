@@ -1,2 +1,5 @@
 Altis
 Malden
+Stratis
+Tanoa
+cup_chernarus_A3

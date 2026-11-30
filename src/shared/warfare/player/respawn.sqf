@@ -207,6 +207,17 @@ SC_fnc_entityRespawned = {
 
     [_oldEntity, _newEntity] call SC_fnc_updateGroupAfterRespawn;
 
+    // the body is free now (SC_fnc_awaitsRespawn); one taken out of the game while it waited goes now. The new unit
+    // took the variables over: its own death starts clean.
+    _oldEntity setVariable ["SC_var_respawned", true];
+    _newEntity setVariable ["SC_var_respawned", nil];
+    _newEntity setVariable ["SC_var_deleteAfterRespawn", nil];
+
+    if (_oldEntity getVariable ["SC_var_deleteAfterRespawn", false]) then {
+        [_oldEntity] call SC_fnc_removeFromGroup;
+        [_oldEntity] remoteExecCall ["deleteVehicle", _oldEntity];
+    };
+
     if (_newEntity isKindOf "CAManBase") then {
         if (isPlayer _newEntity) then {
             _newEntity setVariable ["SC_var_timeRemaining", SC_var_unitDespawnTime];

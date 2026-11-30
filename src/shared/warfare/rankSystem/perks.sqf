@@ -81,8 +81,8 @@ SC_fnc_changePerks = {
 
     // everyone gets the default binocular of the perks, unless another allowed one is equipped (laser designator)
     private _currentBinocular = binocular player;
-    private _wantedBinocular = ["Binocular", "Rangefinder"] select ("MRKS" in SC_var_perks);
-    private _keepCurrent = !(_currentBinocular in ["", "Binocular", "Rangefinder"]) && {(_items findIf {_x == _currentBinocular}) != -1};
+    private _wantedBinocular = SC_var_wgBinoculars select ("MRKS" in SC_var_perks);
+    private _keepCurrent = !(_currentBinocular in ([""] + SC_var_wgBinoculars)) && {(_items findIf {_x == _currentBinocular}) != -1};
 
     if (!_keepCurrent && {_currentBinocular != _wantedBinocular}) then {
         player removeWeaponGlobal _currentBinocular;

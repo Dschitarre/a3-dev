@@ -37,7 +37,7 @@ GG_fnc_refreshLeaderBoardServer = {
     GG_var_leaderBoard = [
         GG_var_ended,
         (_rankedUnits select [0, 3]) apply {
-            [_x getVariable ["GG_var_unitId", -1], name _x, [_x] call GG_fnc_teamOf, _x getVariable ["GG_var_weaponNum", 0]]
+            [_x getVariable ["GG_var_unitId", -1], name _x, [_x] call GG_fnc_teamOf, _x getVariable ["GG_var_weaponNum", 0], side group _x]
         },
         _rankedUnits apply {_x getVariable ["GG_var_unitId", -1]},
         GG_var_teamWeaponNums
@@ -78,8 +78,8 @@ GG_fnc_refreshLeaderBoardClient = {
     };
 
     {
-        _x params ["_unitId", "_name", "_team", "_weaponNum"];
-        _rows pushBack ([_forEachIndex + 1, _name, _team, _weaponNum, _unitId == _ownId] call GG_fnc_leaderBoardLine);
+        _x params ["_unitId", "_name", "_team", "_weaponNum", ["_side", sideUnknown]];
+        _rows pushBack ([_forEachIndex + 1, _name, _side, _weaponNum, _unitId == _ownId] call GG_fnc_leaderBoardLine);
     } forEach _topEntries;
 
     private _ownRank = (_rankedIds find _ownId) + 1;
@@ -109,18 +109,17 @@ GG_fnc_refreshLeaderBoardClient = {
     KF_var_deathFeedTop = _bottom + GG_var_leaderBoardMargin * _cellH;
 };
 
-// "3. Name <weapon picture> 12/48"; the own name in the "you" yellow, team members in their side color; long names cut
+// "3. Name <weapon picture> 12/48"; names in the killfeed's colors: the own name in the "you" yellow, the player's group
+// (the killfeed's highlighted names) white, everyone else in the killfeed's color of his side; long names cut
 GG_fnc_leaderBoardLine = {
-    params ["_rank", "_name", "_team", "_weaponNum", "_isOwn"];
+    params ["_rank", "_name", "_side", "_weaponNum", "_isOwn"];
 
     (call UI_fnc_gridCell) params ["_cellW"];
 
     private _nameText = [[_name, GG_var_leaderBoardNameWidth * _cellW] call UI_fnc_fitText] call CMN_fnc_escapeText;
 
-    if (_isOwn || {GG_var_teamMode}) then {
-        private _color = if (_isOwn) then {["you"] call UI_fnc_colorHtml} else {[_team] call UI_fnc_sideColorHtml};
-        _nameText = format ["<t color='%1'>%2</t>", _color, _nameText];
-    };
+    private _color = if (_isOwn) then {["you"] call UI_fnc_colorHtml} else {[_name, _side] call GG_fnc_feedNameColor};
+    _nameText = format ["<t color='%1'>%2</t>", _color, _nameText];
 
     format [
         "%1. %2 <img size='%6' color='#ffffff' image='%3'/> %4/%5",
@@ -255,4 +254,18 @@ GG_fnc_refreshNextWeapon = {
         format ["<t align='right'>%1</t>", _content],
         [_hudX + _hudW, _hudY - UI_var_textBlockGap * _cellH, 1, 1]
     ] call UI_fnc_showTextBlocks;
+};
+
+// the killfeed's color of a name (KF_fnc_colorize): white for the player's group, else the color of the side; without
+// the killfeed the UI side color
+GG_fnc_feedNameColor = {
+    params ["_name", "_side"];
+
+    if (isNil "KF_var_colors" || {isNil "KF_fnc_formatName"}) exitWith {[_side] call UI_fnc_sideColorHtml};
+
+    private _tag = [_name] call KF_fnc_formatName;
+    private _index = KF_var_highlightedNames findIf {(_x select 0) == _tag};
+    private _key = if (_index != -1) then {(KF_var_highlightedNames select _index) select 1} else {[_side] call KF_fnc_sideColorKey};
+
+    KF_var_colors getOrDefault [_key, "#FFFFFF"]
 };

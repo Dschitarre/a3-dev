@@ -23,7 +23,7 @@ class ladderTheme {
 class ladderLength {
     title = "Ladder length";
     values[] = {0, 1, 2};
-    texts[] = {"Full", "Half", "Short"};
+    texts[] = GG_LADDER_LENGTH_TEXTS; // GG\weaponList.hpp of the map
     default = 0;
 };
 class killsPerStage {

@@ -137,7 +137,8 @@ BR_fnc_initZoneServer = {
     publicVariable "BR_var_zone";
 };
 
-// scheduled, from the flight on: one published state per phase, supply drops with some phases (BR\airdrops.sqf)
+// scheduled, from the flight on: one published state per phase, supply drops with some phases (BR\airdrops.sqf),
+// bombing zones (BR\bombing.sqf)
 BR_fnc_zoneLoop = {
     private _center = BR_var_playAreaCenter;
     private _radius = BR_var_playAreaRadius;
@@ -166,6 +167,10 @@ BR_fnc_zoneLoop = {
 
         if (BR_var_airdropsEnabled && {[_phase, count BR_var_zonePhases] call BR_fnc_isAirdropPhase}) then {
             [] spawn BR_fnc_airdrop;
+        };
+
+        if (BR_var_bombingEnabled) then {
+            [_phase, _center, _radius, _nextCenter, _nextRadius] spawn BR_fnc_bombingPhase;
         };
 
         waitUntil {

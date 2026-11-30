@@ -1,5 +1,6 @@
 // Loadouts (server and client): equipment unlocks per round (TDM\itemConfig.hpp), the client arsenal box and the
-// equip phase. Unlocks use the relative round number 0..30, which scales any match length to the same range.
+// equip phase. Unlocks use the relative round number 0..30 (the unlockRounds steps of TDM\itemConfig.hpp, spread
+// evenly over the rounds of the match).
 
 DM_var_unlockRounds = getArray (missionConfigFile >> "unlockRounds");
 DM_var_maxRelRoundNumber = 30;      // everything unlocked (warmup, unrestricted loadouts)
@@ -12,7 +13,19 @@ DM_fnc_relativeRoundNumber = {
 
     if (DM_var_minPointsToWin <= 1) exitWith {DM_var_maxRelRoundNumber};
 
-    round (30 * (_roundNumber / (2 * (DM_var_minPointsToWin - 1))))
+    // the unlock steps spread evenly over the rounds of the match (best of N): step k from round 1 + floor (k * N / steps),
+    // the first step always in round 1, the last one at the latest in round N
+    private _rounds = 2 * DM_var_minPointsToWin - 1;
+    private _stepCount = count DM_var_unlockRounds;
+    private _relRoundNumber = 0;
+
+    {
+        if ((1 + floor (_forEachIndex * _rounds / _stepCount)) <= _roundNumber) then {
+            _relRoundNumber = _x;
+        };
+    } forEach DM_var_unlockRounds;
+
+    _relRoundNumber
 };
 
 // [weapons, items, magazines, backpacks] unlocked at _relRoundNumber
@@ -32,11 +45,48 @@ DM_fnc_calculateItems = {
         _backpacks append getArray (missionConfigFile >> ("backpacksRound" + _round));
     } forEach (DM_var_unlockRounds select {_x <= _relRoundNumber});
 
+    // autoMagazines: the magazines of the unlocked weapons (those with magazinePrefix) besides the listed ones
+    if ((getNumber (missionConfigFile >> "autoMagazines")) == 1) then {
+        private _prefix = getText (missionConfigFile >> "magazinePrefix");
+
+        {
+            {
+                // the class as configured (BIS_fnc_compatibleMagazines returns lower case)
+                private _magazine = configName (configFile >> "CfgMagazines" >> _x);
+
+                if (_prefix == "" || {(toLowerANSI (_magazine select [0, count _prefix])) == (toLowerANSI _prefix)}) then {
+                    _magazines pushBackUnique _magazine;
+                };
+            } forEach ([_x] call BIS_fnc_compatibleMagazines);
+        } forEach _weapons;
+    };
+
+    {
+        private _available = _x select {[_x] call CMN_fnc_isAvailableClass};
+
+        _x resize 0;
+        _x append _available;
+    } forEach [_weapons, _items, _magazines, _backpacks];
+
     if (!DM_var_autoHealEnabled) then {
         _items pushBack ([_relRoundNumber] call DM_fnc_medicalItem);
     };
 
     [_weapons, _items, _magazines, _backpacks]
+};
+
+// the side's own items of the unlocked steps (itemsRound<N>west / east)
+DM_fnc_sideItems = {
+    params ["_relRoundNumber", "_side"];
+
+    private _sideName = toLowerANSI str _side;
+    private _items = [];
+
+    {
+        _items append (getArray (missionConfigFile >> ("itemsRound" + str _x + _sideName)) select {[_x] call CMN_fnc_isAvailableClass});
+    } forEach (DM_var_unlockRounds select {_x <= _relRoundNumber});
+
+    _items
 };
 
 DM_fnc_medicalItem = {
@@ -183,11 +233,8 @@ DM_fnc_applyItemsOnArsenal = {
     waitUntil {!isNull DM_var_equip};
 
     private _initScript = ["AmmoboxInit", [DM_var_equip, false]] spawn BIS_fnc_arsenal;
-    private _sideName = toLowerANSI str (side group player);
 
-    {
-        (_items select 1) append getArray (missionConfigFile >> ("itemsRound" + str _x + _sideName));
-    } forEach (DM_var_unlockRounds select {_x <= _relRoundNumber});
+    (_items select 1) append ([_relRoundNumber, side group player] call DM_fnc_sideItems);
 
     waitUntil {scriptDone _initScript};
 

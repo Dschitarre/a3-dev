@@ -1167,6 +1167,11 @@ SC_fnc_aiUpdateUnit = {
     if !(alive _unit) exitWith {
         if ([_unit] call SC_fnc_isUavAi) exitWith {};
 
+        // the body's despawn countdown runs from its respawn on
+        if ([_unit] call SC_fnc_awaitsRespawn) exitWith {
+            [_unit] call SC_fnc_pauseDespawnTime;
+        };
+
         private _timeRemaining = _unit getVariable "SC_var_timeRemaining";
 
         if (isNil "_timeRemaining" || {_timeRemaining <= 0}) exitWith {};

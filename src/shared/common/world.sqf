@@ -94,6 +94,18 @@ CMN_fnc_applyWorldParams = {
     DW_var_weatherPreset = ["dynamic", "dynamicFoggy", "sunny", "cloudy", "stormy", "rainy"] select ("weather" call BIS_fnc_getParamValue);
 };
 
+// ---- loaded content ----
+
+// whether a weapon, item, magazine, backpack or facewear class exists and is public (scope 2) in the loaded game:
+// mission lists name classes of DLCs (WS, RF, EF) that are only used when the hosting machine loads them
+CMN_fnc_isAvailableClass = {
+    params ["_class"];
+
+    private _index = ["CfgWeapons", "CfgMagazines", "CfgVehicles", "CfgGlasses"] findIf {isClass (configFile >> _x >> _class)};
+
+    (_index != -1) && {getNumber (configFile >> (["CfgWeapons", "CfgMagazines", "CfgVehicles", "CfgGlasses"] select _index) >> _class >> "scope") >= 2}
+};
+
 // ---- play zone ----
 
 /*

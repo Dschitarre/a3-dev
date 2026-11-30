@@ -39,6 +39,9 @@ GG_fnc_endRound = {
     call GG_fnc_resetRound;
     [_mapIndex] call GG_fnc_applyMap;
 
+    GG_var_weaponList = [GG_var_ladder] call GG_fnc_rollOptics;
+    publicVariable "GG_var_weaponList";
+
     GG_var_ended = false;
     publicVariable "GG_var_ended";
     call GG_fnc_refreshLeaderBoardServer;

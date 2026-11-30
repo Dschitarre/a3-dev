@@ -76,6 +76,9 @@ BR_fnc_readParamsServer = {
 
     // airdrops: 0 Disabled, 1 Enabled
     BR_var_airdropsEnabled = ("airdrops" call BIS_fnc_getParamValue) == 1;
+
+    // bombingZones: 0 Disabled, 1 Enabled
+    BR_var_bombingEnabled = ("bombingZones" call BIS_fnc_getParamValue) == 1;
 };
 
 BR_fnc_initServer = {
@@ -344,10 +347,7 @@ BR_fnc_setupPlayer = {
     addMissionEventHandler ["Map", {
         params ["_isOpened"];
 
-        if (_isOpened) then {
-            call BR_fnc_mapZoom;
-        };
-
+        [_isOpened] call BR_fnc_mapView;
     }];
 
     addMissionEventHandler ["Draw3D", {call BR_fnc_drawTeamIcons}];
@@ -394,17 +394,28 @@ BR_fnc_startPlayer = {
     };
 };
 
-// everyone fights everyone: the killfeed shows all names white instead of in their (shared) side color; the player's
-// own name stays yellow. The killfeed's color loop picks up the changed table (KF_fnc_refreshColors).
+// everyone fights everyone (all combatants share one side): the killfeed shows every other combatant blue, the
+// player's team mates white (the killfeed's group highlight, here the BR team) and the player's own name yellow. The
+// killfeed's color loop picks up the changed table (KF_fnc_refreshColors).
+BR_var_killfeedEnemyColor = "#0066B3";
+
 BR_fnc_initKillfeedColors = {
     [] spawn {
-        waitUntil {!isNil "KF_var_fixedColors"};
+        waitUntil {!isNil "KF_var_fixedColors" && {!isNil "KF_fnc_getHighlightedNames"}};
 
         {
             if ((_x select 0) in ["kf:west", "kf:east", "kf:guer", "kf:civ", "kf:unknown"]) then {
-                _x set [1, "#FFFFFF"];
+                _x set [1, BR_var_killfeedEnemyColor];
             };
         } forEach KF_var_fixedColors;
+
+        KF_fnc_getGroupUnits = {
+            params ["_unit"];
+
+            private _teamId = _unit getVariable ["BR_var_teamId", -1];
+            if (_teamId == -1) exitWith {[_unit]};
+            (allUnits + allDeadMen) select {(_x getVariable ["BR_var_teamId", -2]) == _teamId}
+        };
     };
 };
 

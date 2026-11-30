@@ -139,16 +139,13 @@ SC_fnc_removeNullsInPlace = {
     _objects
 };
 
-// _this: config entry [className, rank]
+// _this: config entry [className, rank]; false for a class the loaded game doesn't have (e.g. of a DLC that is not
+// loaded)
 SC_fnc_isConfigEntryValid = {
     params ["_class"];
 
     if SC_var_wgFilterDlcItems then {
-        _class = toLowerANSI _class;
-
-        (SC_var_lxwsActive || {(_class select [(count _class) - 5, 5]) != "_lxws"}) &&
-        {SC_var_rfActive || {(_class select [(count _class) - 3, 3]) != "_rf"}} &&
-        {SC_var_efActive || {(_class select [0, 3]) != "ef_"}}
+        (["CfgWeapons", "CfgVehicles", "CfgMagazines", "CfgGlasses"] findIf {isClass (configFile >> _x >> _class)}) != -1
     } else {
         true
     }
