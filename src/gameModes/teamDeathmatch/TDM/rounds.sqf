@@ -14,8 +14,8 @@ DM_fnc_gameModeLoop = {
 };
 
 /*
-    Free play with respawns on a warmup map. Meanwhile the players vote for the map of the match (action menu, when
-    the MapName param leaves a choice) and can mark themselves ready, which cuts the warmup short.
+    Free play with respawns on a warmup map. Meanwhile the players vote for the map of the match (action menu, map
+    setting Voting) and can mark themselves ready, which cuts the warmup short.
 */
 DM_fnc_runWarmup = {
     // warmup map, preferably not the map of round 1
@@ -40,7 +40,7 @@ DM_fnc_runWarmup = {
     [false] call DM_fnc_waitForPlayersReady;
 
     private _warmupTime = "warmupTime" call BIS_fnc_getParamValue;
-    private _mapChoices = call DM_fnc_mapVoteChoices;
+    private _mapChoices = [[], call DM_fnc_mapVoteChoices] select DM_var_warmupMapVote;
     private _voteScript = scriptNull;
     DM_var_votedMap = -1;
 
@@ -49,7 +49,9 @@ DM_fnc_runWarmup = {
             params ["_mapChoices", "_warmupTime"];
 
             private _options = _mapChoices apply {[_x] call DM_fnc_mapName};
-            DM_var_votedMap = _mapChoices select (["Map of the match", _options, _warmupTime] call CMN_fnc_runVote);
+            // voteTime param, at most the warmup
+            private _voteTime = ("voteTime" call BIS_fnc_getParamValue) min _warmupTime;
+            DM_var_votedMap = _mapChoices select (["Map of the match", _options, _voteTime, false, false, [_mapChoices] call DM_fnc_mapPlaces] call CMN_fnc_runVote);
         };
     };
 

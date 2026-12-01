@@ -17,6 +17,8 @@ TDI_var_hideInvisible = true;
 TDI_var_showGroupIcons = false;
 TDI_var_hideInvisibleGroupMembers = false;
 TDI_var_groupUnitsLimitedDistance = false;
+TDI_var_showGroupUnitsOnly = false;   // only the unit's group (TDI_fnc_getGroupUnits), unless all sides are shown
+                                      // (setting, spectator): teams that share their side with everyone else
 
 {
     publicVariable _x;
@@ -28,7 +30,8 @@ TDI_var_groupUnitsLimitedDistance = false;
     "TDI_var_hideInvisible",
     "TDI_var_showGroupIcons",
     "TDI_var_hideInvisibleGroupMembers",
-    "TDI_var_groupUnitsLimitedDistance"
+    "TDI_var_groupUnitsLimitedDistance",
+    "TDI_var_showGroupUnitsOnly"
 ];
 
 // ---- entities ----

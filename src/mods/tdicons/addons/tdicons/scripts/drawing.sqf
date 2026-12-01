@@ -406,13 +406,18 @@ TDI_fnc_gatherUnitIcons = {
     private _shownSides = if (_showAllSides) then {[west, east, independent, civilian]} else {[_side]};
     private _vehicles = [];
     private _crewShown = [];
+    private _unitLists = if (!_showAllSides && {missionNamespace getVariable ["TDI_var_showGroupUnitsOnly", false]}) then {
+        [_groupUnits]
+    } else {
+        _shownSides apply {missionNamespace getVariable ("TDI_var_units" + ([_x] call TDI_fnc_getSideString))}
+    };
 
     {
         {
             call TDI_fnc_yieldIfBudgetUsed;
             [_x, _this, _vehicles, _crewShown] call TDI_fnc_addUnitIcon;
-        } forEach (missionNamespace getVariable ("TDI_var_units" + ([_x] call TDI_fnc_getSideString)));
-    } forEach _shownSides;
+        } forEach _x;
+    } forEach _unitLists;
 
     // vehicles shown while empty: by the same spectator rule as the units
     if (_isInSpectator && {!TDI_var_drawUnitsOnSpectator}) exitWith {};
@@ -471,29 +476,9 @@ TDI_fnc_addGroupIcon = {
         if (_isUav) then {[_target] call TDI_fnc_uavName} else {[_target] call TDI_fnc_unitName}
     };
 
-    // an unconscious member: his revive symbol scales with the distance and zoom like the unit icons (as the heal icon
-    // of units outside the group), the other markers shrink much slower so they stay visible far away
-    if (alive _target && {[_target] call TDI_fnc_isUnconscious}) exitWith {
-        TDI_var_preDrawArray pushBack [
-            _distance,
-            1,
-            _target,
-            [_icon, _color],
-            TDI_var_unconsciousIconScale * ([_distance] call TDI_fnc_iconSize),
-            false,
-            0,
-            TDI_var_nameMinSize,
-            _groupName,
-            2,
-            TDI_var_nameSizeDivisor,
-            TDI_var_unconsciousIconScale * TDI_var_minUnitIconSize,
-            1,
-            false,
-            true
-        ];
-    };
-
-    private _baseSize = [2.025, 1.5] select alive _target;
+    // all markers look the same size: the revive / dead symbols fill less of their texture than the hexagon
+    // (TDI_var_groupOverlayScale); they shrink slowly with the distance so they stay visible far away
+    private _baseSize = TDI_var_groupIconSize * ([TDI_var_groupOverlayScale, 1] select (alive _target && {!([_target] call TDI_fnc_isUnconscious)}));
 
     TDI_var_preDrawArray pushBack [
         _distance,

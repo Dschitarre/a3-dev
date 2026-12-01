@@ -6,6 +6,9 @@
 // until it stands still and no player is right next to it)
 SC_var_baseUnflipDelay = 3;
 
+// share of the sectors the leading side holds in an average round (param roundDuration)
+SC_var_roundLeaderShare = 0.5;
+
 // server init: called from initServer.sqf after all functions are compiled; starts the server loops
 SC_fnc_initServer = {
     call SC_fnc_initKillFeedServer;
@@ -252,8 +255,16 @@ SC_fnc_initServerVars = {
     SC_var_hugeMap = SC_var_mapSize == "Huge";
     publicVariable "SC_var_hugeMap";
 
-    private _minTicketGainFactor = if SC_var_hugeMap then {0.02} else {0.1};
-    SC_var_ticketGainFactor = _minTicketGainFactor max (800 / (SC_var_mapArea ^ 0.66));
+    // tickets per second for holding all sectors (SC_fnc_gameModeLoop), from the length of an average round (param
+    // roundDuration, the leader holding SC_var_roundLeaderShare of the sectors). Auto by the play zone area: 0.3 s per
+    // m^2 ^ 0.66, at most 40 minutes, on huge maps 200
+    private _roundMinutes = "roundDuration" call BIS_fnc_getParamValue;
+    private _roundSeconds = if (_roundMinutes > 0) then {
+        60 * _roundMinutes
+    } else {
+        (0.3 * (SC_var_mapArea ^ 0.66)) min ([2400, 12000] select SC_var_hugeMap)
+    };
+    SC_var_ticketRate = 100 / (SC_var_roundLeaderShare * _roundSeconds);
     SC_var_wantedUnitAmount = call SC_fnc_populationTarget;
 
     SC_var_playZoneMiddle = [0, 0, 0];
@@ -310,10 +321,15 @@ SC_fnc_initServerVars = {
 
     publicVariable "SC_var_spawnVehicleKinds";
 
-    // seconds until a lost spawn vehicle is back at the base: 30 s on the smallest to 5 min on the largest maps,
-    // continuously by the play zone area (logarithmic between 0.4 and 600 km^2), in half minutes
-    private _areaShare = 0 max (1 min (((ln (SC_var_mapArea max 1)) - (ln 0.4e6)) / ((ln 600e6) - (ln 0.4e6))));
-    SC_var_spawnVehicleRespawnTime = 30 * (round ((30 + 270 * _areaShare) / 30));
+    // seconds until a lost spawn vehicle is back at the base: the param spawnVehicleRespawnTime, Auto 30 s on the
+    // smallest to 5 min on the largest maps, continuously by the play zone area (logarithmic between 0.4 and 600 km^2),
+    // in half minutes
+    SC_var_spawnVehicleRespawnTime = "spawnVehicleRespawnTime" call BIS_fnc_getParamValue;
+
+    if (SC_var_spawnVehicleRespawnTime == 0) then {
+        private _areaShare = 0 max (1 min (((ln (SC_var_mapArea max 1)) - (ln 0.4e6)) / ((ln 600e6) - (ln 0.4e6))));
+        SC_var_spawnVehicleRespawnTime = 30 * (round ((30 + 270 * _areaShare) / 30));
+    };
     publicVariable "SC_var_spawnVehicleRespawnTime";
 
     // metres around a spawn vehicle without enemies, so that it is a respawn position

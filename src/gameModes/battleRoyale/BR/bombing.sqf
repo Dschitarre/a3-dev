@@ -70,7 +70,8 @@ BR_fnc_bombingPhase = {
 
     if (_phase < 2 || {_radius < BR_var_bombingMinZoneRadius}) exitWith {};
 
-    private _count = 1 max (floor (_radius / BR_var_bombingZoneRadiusPerZone) + 1) min BR_var_bombingMaxZones;
+    // bombingZones param: BR_var_bombingFactor times as many (at least one)
+    private _count = 1 max (floor (BR_var_bombingFactor * (floor (_radius / BR_var_bombingZoneRadiusPerZone) + 1))) min (1 max round (BR_var_bombingFactor * BR_var_bombingMaxZones));
 
     for "_i" from 1 to _count do {
         sleep ((BR_var_bombingStartDelay select 0) + random ((BR_var_bombingStartDelay select 1) - (BR_var_bombingStartDelay select 0)));

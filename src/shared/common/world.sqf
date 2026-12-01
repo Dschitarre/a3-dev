@@ -94,6 +94,17 @@ CMN_fnc_applyWorldParams = {
     DW_var_weatherPreset = ["dynamic", "dynamicFoggy", "sunny", "cloudy", "stormy", "rainy"] select ("weather" call BIS_fnc_getParamValue);
 };
 
+// server, before KF_fnc_startKillfeed: the killCam param (CMN_PARAM_KILL_CAM) for the killfeed mod's kill cam
+CMN_fnc_applyKillCamParam = {
+    private _seconds = "killCam" call BIS_fnc_getParamValue;
+
+    KF_var_killCamEnabled = _seconds > 0;
+
+    if (KF_var_killCamEnabled) then {
+        KF_var_killCamHoldDuration = _seconds;
+    };
+};
+
 // ---- loaded content ----
 
 // whether a weapon, item, magazine, backpack or facewear class exists and is public (scope 2) in the loaded game:
@@ -107,6 +118,13 @@ CMN_fnc_isAvailableClass = {
 };
 
 // ---- play zone ----
+
+// [position, size] of the play zone of a map table row (see CMN_fnc_applyPlayZone), e.g. for the vote camera
+CMN_fnc_mapRowPlace = {
+    params ["_mapRow"];
+
+    [_mapRow select 3, selectMax (_mapRow select 4)]
+};
 
 /*
     Server. Moves the cover map module and the play zone marker to one row of the mode's map table, whose rows start with

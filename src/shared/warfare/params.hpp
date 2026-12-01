@@ -4,6 +4,9 @@ class thirdPerson {
     texts[] = {"Disabled", "Enabled"};
     default = 1;
 };
+CMN_PARAM_KILL_CAM
+CMN_PARAM_VOTE_TIME
+CMN_PARAM_FRIENDLY_FIRE
 class weather {
     title = "Weather";
     values[] = {0, 1, 2, 3, 4, 5};
@@ -80,6 +83,26 @@ class randomMapByPlayers {
     title = "Random Map: Size By Player Count";
     values[] = {0, 1};
     texts[] = {"Disabled", "Enabled"};
+    default = 0;
+};
+// minutes an average round lasts (the leading side holds about half of the sectors); 0 Auto: by the play zone area
+class roundDuration {
+    title = "Round duration (average)";
+    values[] = {0, 15, 20, 30, 45, 60, 90, 120, 180};
+    texts[] = {"Auto (by map size)", "15 minutes", "20 minutes", "30 minutes", "45 minutes", "60 minutes", "90 minutes", "120 minutes", "180 minutes"};
+    default = 0;
+};
+class respawnTime {
+    title = "Respawn Time";
+    values[] = {3, 5, 10, 15, 20, 30, 45, 60};
+    texts[] = {"3 seconds", "5 seconds", "10 seconds", "15 seconds", "20 seconds", "30 seconds", "45 seconds", "60 seconds"};
+    default = 10;
+};
+// 0 Auto: 30 s on the smallest to 5 min on the largest maps
+class spawnVehicleRespawnTime {
+    title = "Mobile Respawn Vehicle Respawn Time";
+    values[] = {0, 30, 60, 120, 180, 300, 600};
+    texts[] = {"Auto (by map size)", "30 seconds", "1 minute", "2 minutes", "3 minutes", "5 minutes", "10 minutes"};
     default = 0;
 };
 class vehicleSpawnCooldown {

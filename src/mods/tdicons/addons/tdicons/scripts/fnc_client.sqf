@@ -24,6 +24,8 @@ TDI_fnc_iconSize = {
 TDI_var_unconsciousIconScale = 1.11;  // heal / revive symbol of unconscious units relative to the unit icons
 TDI_var_nameMinSize = 0.45;           // icon size from which unit and vehicle names are drawn
 TDI_var_nameSizeDivisor = 20;         // text size = icon size / this (drawIcon3D's default font)
+TDI_var_groupIconSize = 1.5;         // group markers: size factor of the hexagon ...
+TDI_var_groupOverlayScale = 64 / 46; // ... the revive and dead symbols fill 46 of the 64 pixels the hexagon fills
 TDI_var_groupIconMinDistance = 3000;  // group markers shrink up to this distance (before TDI_var_minSizeFactor)
 TDI_var_sliceStart = 0;
 TDI_var_bucketCheckInterval = 1;      // seconds between two checks for units that changed their side

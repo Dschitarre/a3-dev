@@ -44,7 +44,7 @@ SC_fnc_moveToRespawnTarget = {
 
 // seconds until the respawn delay since the death is over
 SC_fnc_respawnWaitTime = {
-    0 max ((getMissionConfigValue ["respawnDelay", 10]) - (time - (missionNamespace getVariable ["SC_var_deathTime", -1e6])))
+    0 max (("respawnTime" call BIS_fnc_getParamValue) - (time - (missionNamespace getVariable ["SC_var_deathTime", -1e6])))
 };
 
 // spectator button: respawn at the spectated group member at once. The vanilla respawn menu (MenuPosition template)

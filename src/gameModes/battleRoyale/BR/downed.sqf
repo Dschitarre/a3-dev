@@ -21,7 +21,6 @@ BR_var_aisFiles = [
     "AIS\damage.sqf"
 ];
 BR_var_downedDamage = 0.8;              // overall damage of a downed unit (AIS_Damage_fnc_handleDamage goes down there)
-BR_var_downedBleedOutTime = 90;         // s until a downed player bleeds out (AI: AIS varies it by the damage)
 BR_var_reviveHelpRadius = 200;          // AI team mates this close come to revive ...
 BR_var_reviveSafeRadius = 100;          // ... only while they know no enemy this close to them or to the downed mate ...
 BR_var_reviveEnemyMaxAge = 30;          // ... seen within this many seconds
@@ -71,7 +70,8 @@ BR_fnc_initDowned = {
 BR_fnc_aisSettings = {
     AIS_REVIVE_INIT_UNITS = "allPlayers";   // players only: the AI gets AIS at the roster lock (BR_fnc_initDownedAi)
     AIS_MEDICAL_EDUCATION = 0;              // every team mate may revive (the team check: BR_fnc_aisOverrides)
-    AIS_BLEEDOUT_TIME = BR_var_downedBleedOutTime;
+    // bleedOutTime param: s until a downed player bleeds out (AI: AIS varies it by the damage)
+    AIS_BLEEDOUT_TIME = "bleedOutTime" call BIS_fnc_getParamValue;
     AIS_TOGGLE_RADIO = false;
 };
 

@@ -6,3 +6,5 @@ disabletacticalview
 earplugs
 holster
 jump
+tdicons
+mapmarker

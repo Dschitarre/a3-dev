@@ -39,6 +39,11 @@ MM_var_showUnitNamesOnlyOnHover = false;
 MM_var_showAliveGroupUnits = true;
 MM_var_restrictUnitIcons = false;
 MM_var_showOwnUnitOnly = false;       // only the viewed unit itself, no other units (e.g. free for all)
+MM_var_showGroupUnitsOnly = false;    // only the viewed unit's group (MM_fnc_getGroupUnits), unless all sides are shown
+                                      // (setting, spectator): teams that share their side with everyone else
+MM_var_groupNamesAlways = false;      // full maps: the names of the viewed unit's group always (no hover, not grouped),
+                                      // the other units' names only while the Windows key is held
+MM_var_drawUnitsOnSpectatorMap = false; // the units on the EG spectator map too (the mode removes its own drawing)
 
 {
     publicVariable _x;
@@ -52,7 +57,10 @@ MM_var_showOwnUnitOnly = false;       // only the viewed unit itself, no other u
     "MM_var_showUnitNamesOnlyOnHover",
     "MM_var_showAliveGroupUnits",
     "MM_var_restrictUnitIcons",
-    "MM_var_showOwnUnitOnly"
+    "MM_var_showOwnUnitOnly",
+    "MM_var_showGroupUnitsOnly",
+    "MM_var_groupNamesAlways",
+    "MM_var_drawUnitsOnSpectatorMap"
 ];
 
 // ---- entities ----

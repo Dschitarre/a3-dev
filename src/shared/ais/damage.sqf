@@ -109,6 +109,9 @@ AIS_Damage_fnc_handleDamage = {
     private _new_damage = if (_hitPartIndex >= 0) then {_damage - (_unit getHitIndex _hitPartIndex)} else {_damage - (damage _unit)};
     if (diag_frameNo < (_unit getVariable ["ais_protector_delay", 0])) exitWith {_damage - _new_damage};
 
+    // friendly fire switched off (friendlyFire param, common\units.sqf): no damage from a team mate
+    if ([_unit, _source, _instigator] call CMN_fnc_isBlockedFriendlyFire) exitWith {_damage - _new_damage};
+
     if !(isNull _source) then {
         _unit setVariable ["AIS_lastSource", [_source, time]];
     } else {

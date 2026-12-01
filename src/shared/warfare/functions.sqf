@@ -8,6 +8,8 @@ isNil {
             "ui\ui.sqf",
             "ui\vehicleSymbols.sqf",
             "common\world.sqf",
+            "common\units.sqf",
+            "common\vote.sqf",
             "vaOverride\vaOverride.sqf",
             "vaOverride\limits.sqf",
             "vaOverride\selection.sqf",

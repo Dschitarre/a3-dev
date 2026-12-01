@@ -1,9 +1,13 @@
-// Shared TDM/GunGame vote (CMN_, server and client): the server runs a vote between a few options (e.g. maps), players
-// vote in the dialog CMN_voteDialog (common\vote.hpp). Needs the ui lib (ui\ui.sqf) for the accent color.
+// Shared vote of TDM, GunGame and Sector Control (CMN_, server and client): the server runs a vote between a few
+// options (e.g. maps), players vote in the dialog CMN_voteDialog (common\vote.hpp). Needs the ui lib (ui\ui.sqf) for
+// the accent color.
 
 CMN_var_voteDialogInterval = 0.25;  // dialog refresh: vote counts and remaining time
+CMN_var_voteCameraLapTime = 120;    // seconds of one circle of the camera around the selected option's place
 
-// CMN_var_vote (public): [vote id, title, option names, end serverTime] while a vote runs, [] otherwise
+// CMN_var_vote (public): [vote id, title, option names, end serverTime, option places, closable] while a vote runs, []
+// otherwise; a place is [position, size in m] (e.g. a play zone), [] for an option without one. A vote whose dialog
+// opens by itself cannot be closed (no Close button, no Escape); one the players open themselves can.
 if (isNil "CMN_var_vote") then {
     CMN_var_vote = [];
 };
@@ -16,16 +20,17 @@ CMN_var_ownVote = [-1, -1];
 /*
     Scheduled. Runs a vote for _duration seconds and returns the index of the winning option (most votes; a tie or no
     votes at all is decided at random). _openDialog: the dialog opens on every client. _endWhenAllVoted: ends as soon
-    as every player voted. CMN_fnc_setVoteEnd can end it earlier. Publishes CMN_var_vote and CMN_var_voteCounts.
+    as every player voted. _places: per option [position, size] the camera circles while it is selected, [] for none.
+    CMN_fnc_setVoteEnd can end it earlier. Publishes CMN_var_vote and CMN_var_voteCounts.
 */
 CMN_fnc_runVote = {
-    params ["_title", "_options", "_duration", ["_openDialog", false], ["_endWhenAllVoted", false]];
+    params ["_title", "_options", "_duration", ["_openDialog", false], ["_endWhenAllVoted", false], ["_places", []]];
 
     CMN_var_voteId = (missionNamespace getVariable ["CMN_var_voteId", 0]) + 1;
     CMN_var_voteChoices = createHashMap;    // player UID -> option index
     CMN_var_voteCounts = _options apply {0};
     CMN_var_voteEndTime = time + _duration;
-    CMN_var_vote = [CMN_var_voteId, _title, _options, serverTime + _duration];
+    CMN_var_vote = [CMN_var_voteId, _title, _options, serverTime + _duration, _places, !_openDialog];
     publicVariable "CMN_var_voteCounts";
     publicVariable "CMN_var_vote";
 
@@ -105,12 +110,15 @@ CMN_fnc_voteDialogLoop = {
     private _titleCtrl = _display displayCtrl 7401;
     private _listCtrl = _display displayCtrl 7402;
 
+    (_display displayCtrl 7404) ctrlShow (CMN_var_vote param [5, true]);
+
     CMN_var_vote params ["_voteId", "_title", "_options"];
 
     {
         _listCtrl lbAdd _x;
     } forEach _options;
 
+    // also points the camera at the first option (onLBSelChanged)
     _listCtrl lbSetCurSel 0;
 
     private _shownState = [];
@@ -142,6 +150,93 @@ CMN_fnc_voteDialogLoop = {
         sleep CMN_var_voteDialogInterval;
         false
     };
+};
+
+// ---- camera over the selected option's place (client) ----
+
+/*
+    The camera circles high above _place ([position, size]), as the Sector Control end screen does around the play
+    area; another place moves the circle there. No place: the camera stays where it is.
+*/
+CMN_fnc_voteCameraFocus = {
+    params [["_place", []]];
+
+    if (_place isEqualTo []) exitWith {};
+
+    _place params ["_position", "_size"];
+
+    private _center = [_position select 0, _position select 1, 0];
+    private _radius = 150 max ((0.6 * _size) min 2000);
+
+    if (isNil "CMN_var_voteCamera") then {
+        private _camera = "camera" camCreate (_center vectorAdd [0, _radius, 0.4 * _radius]);
+
+        _camera cameraEffect ["internal", "back"];
+        camUseNVG (sunOrMoon < 0.5);
+        showCinemaBorder false;
+        // a black screen of the mode (loading, round end) would hide it
+        cutText ["", "PLAIN", 0, true];
+
+        CMN_var_voteCamera = [_camera, _center, _radius, 0.4 * _radius, diag_tickTime];
+        CMN_var_voteCameraEh = addMissionEventHandler ["EachFrame", {call CMN_fnc_updateVoteCamera}];
+    } else {
+        CMN_var_voteCamera set [1, _center];
+        CMN_var_voteCamera set [2, _radius];
+        CMN_var_voteCamera set [3, 0.4 * _radius];
+    };
+};
+
+// each frame: the next position on the circle, at the same height above sea level all around but at least 30 m above
+// the ground below it, looking at the centre
+CMN_fnc_updateVoteCamera = {
+    CMN_var_voteCamera params ["_camera", "_center", "_radius", "_height", "_startTime"];
+
+    private _angle = 360 * (diag_tickTime - _startTime) / CMN_var_voteCameraLapTime;
+    private _pos = _center vectorAdd [_radius * sin _angle, _radius * cos _angle, 0];
+    _pos set [2, 30 max (((getTerrainHeightASL _center) + _height) - (getTerrainHeightASL _pos))];
+
+    _camera camSetPos _pos;
+    _camera camSetTarget _center;
+    _camera camCommit 0;
+};
+
+// the dialog closed (vote over or closed by the player): back to the player's view
+CMN_fnc_stopVoteCamera = {
+    if (isNil "CMN_var_voteCamera") exitWith {};
+
+    removeMissionEventHandler ["EachFrame", CMN_var_voteCameraEh];
+
+    private _camera = CMN_var_voteCamera select 0;
+    _camera cameraEffect ["terminate", "back"];
+    camDestroy _camera;
+    camUseNVG false;
+
+    CMN_var_voteCamera = nil;
+};
+
+// the dialog opens (true) or closes: a mode hides its own interface meanwhile (CMN_fnc_onVoteDialog, if it sets one)
+CMN_fnc_voteDialogShown = {
+    params ["_shown"];
+
+    // no loading text behind the dialog (common\view.sqf, where the mode has it)
+    if (_shown && {!isNil "CMN_fnc_hideCenterText"}) then {
+        call CMN_fnc_hideCenterText;
+    };
+
+    if (!isNil "CMN_fnc_onVoteDialog") then {
+        [_shown] call CMN_fnc_onVoteDialog;
+    };
+};
+
+// "KeyDown" of the dialog: Escape closes a vote the player opened himself (CMN_var_vote select 5); during one that
+// opened by itself it opens the game's pause menu over the dialog
+CMN_fnc_voteDialogKeyDown = {
+    params ["_display", "_key"];
+
+    if (_key != 1 || {CMN_var_vote param [5, true]}) exitWith {false};
+
+    _display createDisplay (["RscDisplayInterrupt", "RscDisplayMPInterrupt"] select isMultiplayer);
+    true
 };
 
 // "Vote" button / double click: votes for the selected option

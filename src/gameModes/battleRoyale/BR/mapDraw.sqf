@@ -13,14 +13,11 @@ BR_fnc_getMapControls = {
     _maps
 };
 
-// Battle Royale map and 3D drawing (client): the zones, flight route, team mates and supply drops on every map (main
-// map, GPS panel, spectator and splendid camera maps), the zone edges in 3D and the team mates' names over their heads.
+// Battle Royale map and 3D drawing (client): the zones, flight route and supply drops on every map (main map, GPS
+// panel, spectator and splendid camera maps) and the zone edges in 3D. The units (the own squad, everyone while
+// spectating) come from the mapmarker and tdicons mods (BR_fnc_startModsServer).
 // Split from BR\hud.sqf (the on-screen HUD); colors from BR_fnc_initMapColors there.
 
-BR_var_teamIconDistance = 1500; // team mates farther away get no icon over their heads
-BR_var_showTeam3DIcons = true;
-BR_var_showTeam3DNames = true;
-BR_var_mapNamesOnlyOnHover = false; // names next to the map icons by default, never on the GPS
 BR_var_showDropMapIcons = true;
 BR_var_showZone3D = true;
 BR_var_mapMinZoomRadius = 400; // the map opens at least this wide around the next zone
@@ -34,7 +31,6 @@ BR_var_zoneEdgeDrawDistance = 600; // the zone edges are drawn this far around t
 BR_var_zoneEdgeStep = 15; // ... in pieces this long ...
 BR_var_zoneEdgeHeights = [0.5, 10, 20, 30, 40, 50]; // ... as lines at these heights above the ground: a wall
                                                      // that rises over the trees
-BR_var_iconMan = "\A3\ui_f\data\map\vehicleicons\iconMan_ca.paa";
 BR_var_iconAircraft = "\A3\ui_f\data\map\vehicleicons\iconPlane_ca.paa";
 BR_var_iconJumpEnd = "\A3\ui_f\data\map\markers\military\end_CA.paa";
 BR_var_iconCrate = "\A3\ui_f\data\map\markers\military\box_CA.paa";
@@ -154,7 +150,7 @@ BR_fnc_mapDrawLoop = {
 };
 
 // map "Draw" event handler: current circle (danger color), next safe zone (white), flight route, aircraft and crates
-// (accent), then the player and its team mates on top (as in SC, BR_fnc_drawTeamMap)
+// (accent)
 BR_fnc_drawMap = {
     params ["_map"];
 
@@ -182,240 +178,6 @@ BR_fnc_drawMap = {
             _map drawIcon [BR_var_iconCrate, BR_var_colorAccent, getPosASL _x, 22, 22, 0, "Supply drop", 1, 0.04, "RobotoCondensed", "right"];
         };
     } forEach ([[], BR_var_airdropCrates] select BR_var_showDropMapIcons);
-
-    [_map] call BR_fnc_drawTeamMap;
-};
-
-// ---- team on the maps ----
-/*
-    The player and its team mates exactly as SC shows its own unit and group mates. SC gets this from the mapmarker
-    mod (MM_fnc_addUnitIcon / MM_fnc_addParachuteIcon / MM_fnc_addVehicleIcon / MM_fnc_drawIcons in
-    mods\mapmarker\...\drawing.sqf): the man icon turned where the unit looks, the player in the own yellow and the
-    mates in white, a heal icon while downed, a parachute or vehicle icon while in one (the vehicle in the color of the
-    most own unit inside), the names in white right of the icons on the full maps (not on the GPS), drawn after all
-    icons so no icon covers a name. BR can't load that mod: it lists and shows units by side, and in BR all combatants
-    share one side (everyone fights everyone) - so only its drawing is duplicated here, for BR's team
-    (BR_var_myTeammates). Not taken over: mapmarker's label grouping (a BR team is a few units) and its vehicle icon
-    size table (vehicles keep one base size). Values below are mapmarker's.
-*/
-
-BR_var_mapIconSizeFactor = 1.15;          // MM_var_iconSizeFactor, times each base size below
-BR_var_mapManIconSize = 20;               // on foot ...
-BR_var_mapDownedIconSize = 16.3;          // ... downed (AIS) ...
-BR_var_mapDeadIconSize = 30;              // ... dead ...
-BR_var_mapParachuteIconSize = 13;         // ... under a parachute (MM_var_parachuteIconSize) ...
-BR_var_mapVehicleIconSize = 22;           // ... in a vehicle (MM_var_vehicleIconSize)
-BR_var_mapManNameOffset = 55;             // name right of a man icon (map units, see BR_var_mapOffsetFactor); of
-                                          // parachutes and vehicles three times their base icon size
-BR_var_mapNameSize = 0.0495;              // name text size ...
-BR_var_mapTextSizeFactor = 1.25;          // ... times this (MM_var_textSizeFactor) ...
-BR_var_mapTextZoomReference = 0.1;        // ... with the engine's text growth below this map scale undone ...
-BR_var_mapTextZoomMinScale = 0.05;        // ... down to this scale: names keep one size at every zoom
-BR_var_mapHoverRadius = 0.02;             // names only on hover: the one nearest to the cursor within this
-BR_var_mapEmptyIcon = "#(argb,8,8,3)color(0,0,0,0)";
-BR_var_mapFullIdds = [12, 160, 314];      // map, UAV terminal, splendid camera; other map controls are the GPS
-BR_var_mapSpectatorIdd = 60492;           // RscDisplayEGSpectator: draws the units on its map itself
-BR_var_mapMateColor = [1, 1, 1, 1];
-BR_var_mapVehicleIcons = createHashMap;   // vehicle class -> map icon
-
-// metres per name offset unit and map scale (MM_var_mapScaleFactor): the offsets follow the terrain size
-BR_var_mapOffsetFactor = call {
-    private _mapSizeConfig = configFile >> "CfgWorlds" >> worldName >> "mapSize";
-
-    if (isNull _mapSizeConfig) then {
-        private _centerPos = getArray (configFile >> "CfgWorlds" >> worldName >> "centerPosition");
-        0.0000001 * (_centerPos select 0) * (_centerPos select 1)
-    } else {
-        0.00035 * getNumber _mapSizeConfig
-    }
-};
-
-// generic icons of vehicles without a usable own one: [kind, CfgVehicleIcons entry], the first kind wins
-BR_var_mapGenericVehicleIcons = [
-    ["Car_F", "iconCar"],
-    ["Helicopter_Base_F", "iconHelicopter"],
-    ["Tank_F", "iconTank"],
-    ["Plane_Base_F", "iconPlane"],
-    ["Plane", "iconPlane"],
-    ["Ship_F", "iconShip"]
-];
-
-// the vehicle's own top-down map icon (config "icon"), else a generic one of its kind; cached per class
-BR_fnc_mapVehicleIcon = {
-    params ["_vehicle"];
-
-    private _type = typeOf _vehicle;
-    private _icon = BR_var_mapVehicleIcons get _type;
-
-    if (isNil "_icon") then {
-        _icon = getText (configOf _vehicle >> "icon");
-
-        // a texture path is taken as it is; a name has to be a CfgVehicleIcons entry
-        if (_icon == "" || {(_icon find "\") == -1 && {!isText (configFile >> "CfgVehicleIcons" >> _icon)}}) then {
-            private _index = BR_var_mapGenericVehicleIcons findIf {_vehicle isKindOf (_x select 0)};
-
-            _icon = if (_index == -1) then {"iconStaticAA"} else {(BR_var_mapGenericVehicleIcons select _index) select 1};
-        };
-
-        BR_var_mapVehicleIcons set [_type, _icon];
-    };
-
-    _icon
-};
-
-BR_fnc_mapUnitName = {
-    params ["_unit"];
-
-    _unit getVariable ["BR_var_name", name _unit]
-};
-
-// "Hunter (destroyed) [J. Doe, A. Smith (dead), + 2 alive]": the first two crew members by name (MM_fnc_vehicleLabel)
-BR_fnc_mapVehicleLabel = {
-    params ["_vehicle"];
-
-    private _crew = crew _vehicle;
-    private _others = _crew select [2];
-    private _texts = (_crew select [0, 2]) apply {
-        private _name = [_x] call BR_fnc_mapUnitName;
-
-        switch (true) do {
-            case (!alive _x): {_name + " (dead)"};
-            case ([_x] call BR_fnc_isDownedOnMap): {_name + " (unconscious)"};
-            default {_name};
-        }
-    };
-    private _aliveCount = {alive _x} count _others;
-    private _deadCount = count _others - _aliveCount;
-
-    if (_aliveCount > 0) then {
-        _texts pushBack format ["+ %1 alive", _aliveCount];
-    };
-
-    if (_deadCount > 0) then {
-        _texts pushBack format ["+ %1 dead", _deadCount];
-    };
-
-    getText (configOf _vehicle >> "displayName")
-    + (["", " (destroyed)"] select !alive _vehicle)
-    + (if (_crew isEqualTo []) then {""} else {" [" + (_texts joinString ", ") + "]"})
-};
-
-// downed (AIS) or vanilla incapacitated (MM_fnc_isUnconscious)
-BR_fnc_isDownedOnMap = {
-    params ["_unit"];
-
-    (_unit getVariable ["AIS_unconscious", false]) || {lifeState _unit == "INCAPACITATED"}
-};
-
-// hidden by a script, not by the local render culling (that must not remove map information; MM_fnc_isHiddenForMap)
-BR_fnc_isHiddenOnMap = {
-    params ["_unit"];
-
-    isObjectHidden _unit && {!(_unit getVariable ["EC_var_culled", false])} && {!(_unit getVariable ["CU_var_culled", false])}
-};
-
-// the player and its team mates on one map control (called by BR_fnc_drawMap, every frame)
-BR_fnc_drawTeamMap = {
-    params ["_map"];
-
-    private _idd = ctrlIDD ctrlParent _map;
-
-    // the EG spectator shows every combatant on its map itself (in SC mapmarker leaves the units to it too)
-    if (_idd == BR_var_mapSpectatorIdd) exitWith {};
-
-    private _isGps = !(_idd in BR_var_mapFullIdds);
-    private _mapScale = ctrlMapScale _map;
-    private _offsetScale = _mapScale * BR_var_mapOffsetFactor;
-
-    // one on-screen name size at every zoom: the engine enlarges drawIcon texts below the reference scale
-    private _textSize = BR_var_mapNameSize * BR_var_mapTextSizeFactor *
-        ((((_mapScale max BR_var_mapTextZoomMinScale) / BR_var_mapTextZoomReference)) min 1);
-    private _forceNames = UI_var_heldWinKeys isNotEqualTo [] && {isGameFocused};
-    private _hoverOnly = BR_var_mapNamesOnlyOnHover && {!_forceNames};
-    private _mousePos = getMousePosition;
-    private _yellow = ["you"] call UI_fnc_color;
-    private _units = +BR_var_myTeammates;
-    private _drawnVehicles = [];
-    private _names = [];     // drawIcon arguments of the names, drawn after all icons
-    private _hovered = [];   // names only on hover: [cursor distance, drawIcon arguments] of the nearest name
-
-    _units pushBackUnique player;
-
-    // an icon now, its name (if any is shown) after all icons
-    private _drawEntity = {
-        params ["_entity", "_icon", "_color", "_size", "_turn", "_name", "_nameOffset"];
-
-        private _pos = getPosWorldVisual _entity;
-        private _iconSize = _size * BR_var_mapIconSizeFactor;
-
-        _map drawIcon [_icon, _color, _pos, _iconSize, _iconSize, [0, getDirVisual _entity] select _turn, "", 1];
-
-        if (_isGps || {_name == ""}) exitWith {};
-
-        private _namePos = _pos vectorAdd [_nameOffset * _offsetScale, 0, 0];
-        private _args = [BR_var_mapEmptyIcon, BR_var_mapMateColor, _namePos, 0, 0, 0, _name, 2, _textSize, "RobotoCondensed", "right"];
-
-        // hovering the icon shows its name
-        if (_hoverOnly) then {
-            private _distance = (_map ctrlMapWorldToScreen _pos) distance _mousePos;
-
-            if (_distance < BR_var_mapHoverRadius && {(_hovered isEqualTo []) || {_distance < (_hovered select 0)}}) then {
-                _hovered = [_distance, _args];
-            };
-        } else {
-            _names pushBack _args;
-        };
-    };
-
-    {
-        private _unit = _x;
-        private _vehicle = objectParent _unit;
-
-        // aboard the transport aircraft the aircraft's own icon (BR_fnc_drawFlight) stands for the unit
-        if (
-            !isNull _unit && {simulationEnabled _unit} && {!([_unit] call BR_fnc_isHiddenOnMap)} &&
-            {!(_unit getVariable ["BR_var_aboard", false])} && {isNull _vehicle || {_vehicle isNotEqualTo (missionNamespace getVariable ["BR_var_aircraft", objNull])}}
-        ) then {
-            private _color = [BR_var_mapMateColor, _yellow] select (_unit isEqualTo player);
-
-            switch (true) do {
-                case (isNull _vehicle): {
-                    switch (true) do {
-                        // a dead mate in the side color as in SC (white and yellow mark the living)
-                        case (!alive _unit): {
-                            [_unit, "iconExplosiveGP", [BR_var_colorTeam, _yellow] select (_unit isEqualTo player), BR_var_mapDeadIconSize, true, [_unit] call BR_fnc_mapUnitName, BR_var_mapManNameOffset] call _drawEntity;
-                        };
-                        case ([_unit] call BR_fnc_isDownedOnMap): {
-                            [_unit, "pictureHeal", _color, BR_var_mapDownedIconSize, false, [_unit] call BR_fnc_mapUnitName, BR_var_mapManNameOffset] call _drawEntity;
-                        };
-                        default {
-                            [_unit, "iconMan", _color, BR_var_mapManIconSize, true, [_unit] call BR_fnc_mapUnitName, BR_var_mapManNameOffset] call _drawEntity;
-                        };
-                    };
-                };
-                case (_vehicle isKindOf "ParachuteBase"): {
-                    [_vehicle, "iconParachute", _color, BR_var_mapParachuteIconSize, false, [_unit] call BR_fnc_mapUnitName, 3 * BR_var_mapParachuteIconSize] call _drawEntity;
-                };
-
-                // a vehicle once, yellow with the player inside, else white
-                case (!(_vehicle in _drawnVehicles)): {
-                    _drawnVehicles pushBack _vehicle;
-
-                    private _vehicleColor = [BR_var_mapMateColor, _yellow] select (player in crew _vehicle);
-
-                    [_vehicle, [_vehicle] call BR_fnc_mapVehicleIcon, _vehicleColor, BR_var_mapVehicleIconSize, true, [_vehicle] call BR_fnc_mapVehicleLabel, 3 * BR_var_mapVehicleIconSize] call _drawEntity;
-                };
-            };
-        };
-    } forEach _units;
-
-    {
-        _map drawIcon _x;
-    } forEach _names;
-
-    if (_hovered isNotEqualTo []) then {
-        _map drawIcon (_hovered select 1);
-    };
 };
 
 // metres of the map per screen pixel (the thick lines keep their width in pixels at every zoom)
@@ -568,30 +330,4 @@ BR_fnc_drawCircleEdge3D = {
 
         _previous = _point;
     };
-};
-
-// ---- team icons ----
-
-// "Draw3D" mission event handler: names over the living team mates
-BR_fnc_drawTeamIcons = {
-    if (!alive player || {!BR_var_showTeam3DIcons}) exitWith {};
-
-    {
-        if(alive _x && {_x != player} && {simulationEnabled _x} &&
-            {player distance _x <(BR_var_teamIconDistance min (getObjectViewDistance select 0))}) then {
-            drawIcon3D [
-            BR_var_iconMan,
-            BR_var_colorTeam,
-            _x modelToWorldVisual [0, 0, 2.2],
-            0.6,
-            0.6,
-            0,
-            ["", _x getVariable ["BR_var_name", name _x]] select (BR_var_showTeam3DNames || {UI_var_heldWinKeys isNotEqualTo [] && {isGameFocused}}),
-            1,
-            0.03,
-            "RobotoCondensed",
-            "center"
-            ];
-        };
-    } forEach BR_var_myTeammates;
 };

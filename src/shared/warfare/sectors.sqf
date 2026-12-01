@@ -228,7 +228,7 @@ SC_fnc_gameModeLoop = {
             private _side = _x;
             private _sidesRelativeSectors =({(missionNamespace getVariable ("SC_var_owner" + _x)) == _side}
                 count SC_var_sectors) /(count SC_var_sectors);
-            private _ticketGain = _sidesRelativeSectors * SC_var_ticketGainFactor;
+            private _ticketGain = _sidesRelativeSectors * SC_var_ticketRate * _ticketInterval;
 
             SC_var_tickets set [_forEachIndex, (SC_var_tickets select _forEachIndex) + _ticketGain];
             _ticketRates pushBack ((round (600 * _ticketGain / _ticketInterval)) / 10);

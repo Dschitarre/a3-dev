@@ -50,12 +50,11 @@ BR_var_aiJumpSpacing = 80; // m along the route at least between the jumps of tw
 BR_var_aiJumpSpread = 400; // ... at most this far before or after its jump point (gliding reach keeps some slack)
 BR_var_aiDropMateSpread = 6; // team mates land this far apart
 // An AI flies its parachute like a player (BR_fnc_aiGlide, every frame): no steering in free fall, the canopy turns at a
-// player's rate and flies forward at a player's speed, the engine does the sinking.
+// player's rate, flies forward at a player's speed and sinks as fast as a player's.
 BR_var_aiOpenHeight = 160; // an AI's parachute opens at this height, or earlier to glide to its drop spot:
-BR_var_aiSinkRate = 3.3; // ... m/s the canopy sinks by itself (measured; used for planning only) ...
+BR_var_aiSinkRate = 3.3; // ... m/s the canopy sinks (as a player's, measured) ...
 BR_var_aiGlideSpeed = 12; // ... and m/s forward, as a player holding forward
-BR_var_aiTurnRate = 12; // degrees per second the canopy turns at most (a calm, steady turn) ...
-BR_var_aiTurnDeadband = 6; // ... and not at all while the drop spot lies within this many degrees of its heading
+BR_var_aiTurnRate = 12; // degrees per second the canopy turns at most (a calm, steady turn)
 BR_var_aiBrakeShare = 0.5; // a canopy that would overshoot slows down to this share of the speed at most
 BR_var_aiGlideLandHeight = 6; // m: below this the parachute lands by itself
 BR_var_aiSteerInterval = 0.5;
@@ -802,39 +801,46 @@ BR_fnc_aiDescent = {
 };
 
 /*
-    The AI's input on its parachute, like a player's: the canopy turns towards the drop spot at most BR_var_aiTurnRate
-    and flies forward at BR_var_aiGlideSpeed (an AI pilot gives no forward input by itself: its canopy only drifts),
-    slowing down to BR_var_aiBrakeShare of it when it would overshoot. Sinking, wind and the landing are the engine's;
-    nothing is moved by position, the heading is set only while turning. The last metres it lands by itself.
+    The AI flies its parachute on a path of its own, every frame (BR_fnc_aiGlideFrame): it turns towards the drop spot
+    at most BR_var_aiTurnRate, flies forward at BR_var_aiGlideSpeed (slowing down to BR_var_aiBrakeShare of it when it
+    would overshoot) and sinks at BR_var_aiSinkRate. Position, heading and velocity come from the path's own state
+    (BR_var_aiGlideState: [ASL position, heading]) and are set together with setVelocityTransformation, as for the
+    aircraft: corrections against the engine's parachute physics (setDir, setVelocity) made the canopies jerk, also
+    where they were local. The last metres the engine lands it.
 */
 BR_fnc_aiGlide = {
-    params ["_parachute", "_target", ["_deltaTime", BR_var_aiSteerInterval], ["_avoid", [0, 0]]];
+    params ["_parachute", "_target", "_deltaTime", ["_avoid", [0, 0]]];
 
-    if (((getPos _parachute) select 2) <= BR_var_aiGlideLandHeight) exitWith {};
+    private _height = (getPos _parachute) select 2;
 
-    private _velocity = velocity _parachute;
-    private _distance = _parachute distance2D _target;
-    private _timeLeft = 1 max (((getPos _parachute) select 2) / (BR_var_aiSinkRate max -(_velocity select 2)));
+    if (_height <= BR_var_aiGlideLandHeight) exitWith {};
+
+    (_parachute getVariable ["BR_var_aiGlideState", [getPosASL _parachute, getDir _parachute]]) params ["_position", "_heading"];
+
+    private _distance = _position distance2D _target;
+    private _timeLeft = 1 max (_height / BR_var_aiSinkRate);
     private _speed = (BR_var_aiBrakeShare * BR_var_aiGlideSpeed) max (BR_var_aiGlideSpeed min (_distance / _timeLeft));
     // the last metres slowly, as a player flares: at full speed canopies died against houses and slopes, and at 6 m/s
     // pilots circling over their drop spot still died on touching down (Chernarus)
-    if (((getPos _parachute) select 2) < BR_var_aiFlareHeight) then {_speed = _speed min BR_var_aiFlareSpeed};
-    // the way to the drop spot, bent away from canopies close by (_avoid, BR_fnc_aiGlideFrame)
-    private _toTarget = [((_target select 0) - ((getPosATL _parachute) select 0)), ((_target select 1) - ((getPosATL _parachute) select 1)), 0];
-    private _steer = (if (_distance > 0.1) then {vectorNormalized _toTarget} else {[0, 0, 0]}) vectorAdd [_avoid select 0, _avoid select 1, 0];
-    private _turn = (((((_steer select 0) atan2 (_steer select 1)) + 360) mod 360) - getDir _parachute + 540) mod 360 - 180;
-    private _maxTurn = BR_var_aiTurnRate * _deltaTime;
-    private _heading = getDir _parachute;
+    if (_height < BR_var_aiFlareHeight) then {_speed = _speed min BR_var_aiFlareSpeed};
 
-    // the heading only while it really turns: setDir is a transform correction that clients see as a jerk, and the
-    // engine never turns the canopy by itself, so on course nothing but the velocity is set. Without
-    // setDir it cannot be steered at all: the engine keeps its own flight direction (velocity only: 2 km off).
-    if (abs _turn > BR_var_aiTurnDeadband) then {
+    // the way to the drop spot, bent away from canopies close by (_avoid, BR_fnc_aiGlideFrame); right over the spot
+    // (no way left) the heading stays
+    private _toTarget = [(_target select 0) - (_position select 0), (_target select 1) - (_position select 1), 0];
+    private _steer = (if (_distance > 0.1) then {vectorNormalized _toTarget} else {[0, 0, 0]}) vectorAdd [_avoid select 0, _avoid select 1, 0];
+
+    if (vectorMagnitude _steer > 0.01) then {
+        private _turn = (((((_steer select 0) atan2 (_steer select 1)) + 360) mod 360) - _heading + 540) mod 360 - 180;
+        private _maxTurn = BR_var_aiTurnRate * _deltaTime;
         _heading = _heading + ((-_maxTurn) max (_turn min _maxTurn));
-        _parachute setDir _heading;
     };
 
-    _parachute setVelocity [_speed * sin _heading, _speed * cos _heading, _velocity select 2];
+    private _direction = [sin _heading, cos _heading, 0];
+    private _velocity = (_direction vectorMultiply _speed) vectorAdd [0, 0, -BR_var_aiSinkRate];
+    private _newPosition = _position vectorAdd (_velocity vectorMultiply _deltaTime);
+
+    _parachute setVelocityTransformation [_newPosition, _newPosition, _velocity, _velocity, _direction, _direction, [0, 0, 1], [0, 0, 1], 0];
+    _parachute setVariable ["BR_var_aiGlideState", [_newPosition, _heading]];
 };
 
 // the AI parachutes in the air [parachute, drop spot], steered every frame by one EachFrame handler (server)
@@ -1014,7 +1020,7 @@ BR_fnc_flightClient = {
 
     waitUntil {!isNil "BR_var_aircraft" && {!isNull BR_var_aircraft} && {!isNil "BR_var_flightStartTime"}};
 
-    [player] call BR_fnc_applyBaseLoadout;
+    [player, true] call BR_fnc_applyBaseLoadout;
     call CMN_fnc_stopCameraViewLoop; // the view loop would force the 1st person view of the thirdPerson param
 
     // simulated before boarding (a frozen unit's head - and the camera following it - ignores the mouse); the few
@@ -1030,7 +1036,7 @@ BR_fnc_flightClient = {
     player switchCamera "EXTERNAL";
     sleep BR_var_boardSettleTime;
     cutText ["", "BLACK IN", BR_var_boardFadeTime, true];
-    BR_var_boardFadeTime fadeSound 1;
+    BR_var_boardFadeTime fadeSound (call BR_fnc_earplugsVolume);
     BR_var_boardBlack = false;
     sleep BR_var_boardFadeTime;
     BR_var_flightViewReady = true;

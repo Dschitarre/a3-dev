@@ -74,11 +74,15 @@ BR_fnc_readParamsServer = {
     // vehicleAmount: vehicles in an area of the reference size (BR\maps\maps.sqf scales it to the area)
     BR_var_vehicleCountBase = "vehicleAmount" call BIS_fnc_getParamValue;
 
-    // airdrops: 0 Disabled, 1 Enabled
-    BR_var_airdropsEnabled = ("airdrops" call BIS_fnc_getParamValue) == 1;
+    // airdrops: 0 Disabled, 2 Few (every other zone), 1 Normal (one per zone), 3 Many (two per zone)
+    BR_var_airdropAmount = "airdrops" call BIS_fnc_getParamValue;
 
-    // bombingZones: 0 Disabled, 1 Enabled
-    BR_var_bombingEnabled = ("bombingZones" call BIS_fnc_getParamValue) == 1;
+    // bombingZones: 0 Disabled, 2 Few, 1 Normal, 3 Many -> factor on the number of bombing zones per phase
+    BR_var_bombingFactor = [0, 1, 0.5, 2] select ("bombingZones" call BIS_fnc_getParamValue);
+
+    // startGear: 0 None, 1 Pistol (BR_fnc_applyBaseLoadout)
+    BR_var_startPistol = ("startGear" call BIS_fnc_getParamValue) == 1;
+    publicVariable "BR_var_startPistol";
 };
 
 BR_fnc_initServer = {
@@ -110,13 +114,41 @@ BR_fnc_initServer = {
 
 BR_fnc_startModsServer = {
     [[2035, 6, 1], false] call CMN_fnc_applyWorldParams;
+    // the play area is the whole map: weather phases as long as in Sector Control on huge maps
+    DW_var_timeBetweenWeatherChangesMultiplierSunny = 2;
+    DW_var_timeBetweenWeatherChangesMultiplierStormy = 0.2;
     if (missionNamespace getVariable ["DW_cba_enabled", true]) then {
         [true] call DW_fnc_startDynamicWeather;
     };
 
+    // 3D icons and map markers: all combatants share one side, so only the own squad (its group hexagons on the 3D
+    // icons too) is shown, everyone while spectating; the squads come from BR_fnc_squadUnits (BR_fnc_initClient)
+    TDI_var_showGroupUnitsOnly = true;
+    TDI_var_showGroupIcons = true;
+    TDI_var_showAllSidesOnSpectator = true;
+    MM_var_showGroupUnitsOnly = true;
+    MM_var_showAllSidesOnSpectator = true;
+    MM_var_restrictUnitIcons = true;
+    // map names: the squad's always, the others' with the Windows key; on the spectator map too (BR_fnc_spectatorListLoop
+    // removes the spectator's own drawing there)
+    MM_var_groupNamesAlways = true;
+    MM_var_drawUnitsOnSpectatorMap = true;
+    {
+        publicVariable _x;
+    } forEach ["TDI_var_showGroupUnitsOnly", "TDI_var_showGroupIcons", "TDI_var_showAllSidesOnSpectator",
+        "MM_var_showGroupUnitsOnly", "MM_var_showAllSidesOnSpectator", "MM_var_restrictUnitIcons",
+        "MM_var_groupNamesAlways", "MM_var_drawUnitsOnSpectatorMap"];
+
+    if (missionNamespace getVariable ["TDI_cba_enabled", true]) then {
+        call TDI_fnc_startTdIconsServer;
+    };
+    if (missionNamespace getVariable ["MM_cba_enabled", true]) then {
+        call MM_fnc_startMapMarkerServer;
+    };
+
     KF_var_killInfoIncludeTK = true;
     KF_var_showFriendlyFire = false; // a downed mate finished by mistake or a grenade: no "friendly fire" marks
-    KF_var_killCamEnabled = true; // the kill cam first, then the spectator (BR_fnc_killed waits for it)
+    call CMN_fnc_applyKillCamParam; // the kill cam (if any) first, then the spectator (BR_fnc_killed waits for it)
 
     // team modes (BR\downed.sqf, as Sector Control): going down is the kill in the feeds (AIS reports it), the death
     // afterwards ("finally killed", bled out) only a line in the mid feed
@@ -185,15 +217,47 @@ BR_fnc_unparkUnit = {
     [_unit, false] remoteExecCall ["hideObjectGlobal", 2];
 };
 
-// starting clothes and items (where the unit is local)
+// the volume a black screen of the mode fades back to: with the earplugs that are in (earplugs mod, e.g. the automatic
+// ones of the aircraft), so that a loud engine is never heard at full volume first
+BR_fnc_earplugsVolume = {
+    call (missionNamespace getVariable ["E_fnc_effectiveVolume", {1}])
+};
+
+// starting clothes and items (where the unit is local); _startGear: for the match (startGear param: a pistol)
 BR_fnc_applyBaseLoadout = {
-    params ["_unit"];
+    params ["_unit", ["_startGear", false]];
 
     _unit setUnitLoadout BR_var_baseLoadout;
 
     if (BR_var_uniforms isNotEqualTo []) then {
         _unit forceAddUniform selectRandom BR_var_uniforms;
     };
+
+    if (_startGear && {missionNamespace getVariable ["BR_var_startPistol", false]}) then {
+        [_unit] call BR_fnc_addStartPistol;
+    };
+};
+
+// a common handgun of the loot pool with two magazines
+BR_var_startPistolMagazines = 2;
+
+BR_fnc_addStartPistol = {
+    params ["_unit"];
+
+    private _pistols = ((getArray (missionConfigFile >> "BR_lootPool" >> "handguns")) select {
+        (_x select 1) == 0 && {[_x select 0] call CMN_fnc_isAvailableClass}
+    }) apply {_x select 0};
+
+    if (_pistols isEqualTo []) exitWith {};
+
+    private _pistol = selectRandom _pistols;
+    private _magazine = [_pistol] call BR_fnc_weaponMagazine;
+
+    if (_magazine != "") then {
+        _unit addMagazines [_magazine, BR_var_startPistolMagazines + 1];
+    };
+
+    _unit addWeapon _pistol;
 };
 
 // ---- player takeover (server) ----
@@ -276,6 +340,10 @@ BR_var_clientServerVars = [
     reason for a new one. So an unset flag means "loaded" (requiring it kept joining players at "Loading" for good).
 */
 BR_fnc_initClient = {
+    // the mods' groups are BR's squads (their scripts are loaded before BR_fnc_initClient)
+    TDI_fnc_getGroupUnits = BR_fnc_squadUnits;
+    MM_fnc_getGroupUnits = BR_fnc_squadUnits;
+
     call BR_fnc_initDowned;
     [player, false] call CMN_fnc_setSimulationGlobal;
     0 fadeSound 0;
@@ -350,7 +418,6 @@ BR_fnc_setupPlayer = {
         [_isOpened] call BR_fnc_mapView;
     }];
 
-    addMissionEventHandler ["Draw3D", {call BR_fnc_drawTeamIcons}];
     addMissionEventHandler ["Draw3D", {call BR_fnc_drawZone3D}];
     call BR_fnc_addTeamVehicleAction;
     call BR_fnc_initUniforms;
@@ -440,7 +507,7 @@ BR_fnc_warmupSpawn = {
 
     call CMN_fnc_hideCenterText;
     cutText ["", "BLACK IN", 1, true];
-    1 fadeSound 1;
+    1 fadeSound (call BR_fnc_earplugsVolume);
 };
 
 // scheduled: the server boards every combatant when the flight starts
@@ -464,7 +531,7 @@ BR_fnc_waitForBoarding = {
         if (!_ending && {BR_var_boardBlack} && {BR_var_state == "warmup"}) then {
             BR_var_boardBlack = false;
             cutText ["", "BLACK IN", BR_var_boardFadeTime, true];
-            BR_var_boardFadeTime fadeSound 1;
+            BR_var_boardFadeTime fadeSound (call BR_fnc_earplugsVolume);
         };
 
         player getVariable ["BR_var_aboard", false] || {BR_var_state != "warmup" && {!(player getVariable ["BR_var_inMatch", false])}}
@@ -487,7 +554,7 @@ BR_fnc_resumeCombatant = {
     call CMN_fnc_startCameraViewLoop;
     call CMN_fnc_hideCenterText;
     cutText ["", "BLACK IN", 1, true];
-    1 fadeSound 1;
+    1 fadeSound (call BR_fnc_earplugsVolume);
 
     if (isNull objectParent player && {((getPosATL player) select 2) > BR_var_freefallMinHeight}) then {
         [player, BR_var_freefallOpenHeight, {[player, true] call ADG_fnc_allowDamage}] spawn BR_fnc_watchFreefall;

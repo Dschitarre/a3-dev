@@ -66,6 +66,16 @@ MM_var_spectatorDisplay = 60492;     // RscDisplayEGSpectator
 // all sides; the EG spectator draws units and crewed vehicles on its map itself, so there only the vehicles shown
 // while empty are added (MM_var_showWhenEmpty, below).
 MM_var_mapControlIdcs = createHashMapFromArray [[12, 51], [160, 51], [314, 3141], [311, 101], [MM_var_spectatorDisplay, 62609]];
+
+// map controls a game mode created itself (MM_fnc_addMinimap, e.g. a GPS on its spectator): drawn like the GPS panel
+MM_var_minimaps = [];
+
+MM_fnc_addMinimap = {
+    params ["_mapCtrl"];
+
+    _mapCtrl setVariable ["MM_var_minimap", true];
+    MM_var_minimaps = (MM_var_minimaps select {!isNull _x}) + [_mapCtrl];
+};
 MM_var_fullMapIdds = [12, 160, 314, MM_var_spectatorDisplay];
 MM_var_allSidesMapIdds = [314, MM_var_spectatorDisplay];
 
@@ -498,7 +508,7 @@ MM_fnc_getMapControls = {
         };
     } forEach (allDisplays + (uiNamespace getVariable ["IGUI_Displays", []]));
 
-    _mapCtrls
+    _mapCtrls + (MM_var_minimaps select {!isNull _x})
 };
 
 // adds the draw handler to every map control once, also to maps opened later (UAV terminal, camera) and to the GPS

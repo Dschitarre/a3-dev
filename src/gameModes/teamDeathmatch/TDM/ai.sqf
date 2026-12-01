@@ -156,7 +156,7 @@ DM_fnc_replaceAi = {
     };
 
     _unit addPlayerScores [0, 0, 0, 0, 0];
-    _unit setSkill ([_unit] call CMN_fnc_aiSkill);
+    [_unit, [_unit] call CMN_fnc_aiSkill] call CMN_fnc_setSkill;
     [_unit, true] call ADG_fnc_allowDamage;
     _unit setVariable ["CMN_var_aiScript", [_unit] spawn DM_fnc_aiFight];
 };
@@ -171,7 +171,7 @@ DM_fnc_aiPlayer = {
 
     _unit disableAI "ALL";
     _unit addPlayerScores [0, 0, 0, 0, 0];
-    _unit setSkill ([_unit] call CMN_fnc_aiSkill);
+    [_unit, [_unit] call CMN_fnc_aiSkill] call CMN_fnc_setSkill;
     _unit setDamage 0;      // zone damage or wounds from before it was parked
     [_unit, false] call ADG_fnc_allowDamage;
 

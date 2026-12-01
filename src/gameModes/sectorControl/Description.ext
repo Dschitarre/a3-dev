@@ -1,4 +1,6 @@
 #include "ui\ui.hpp"
+#include "common\vote.hpp"
+#include "common\config.hpp"
 #include "modsIntegrated\cbaSettings.hpp"
 #include "SC\dialogs.hpp"
 #include "SC\game.hpp"

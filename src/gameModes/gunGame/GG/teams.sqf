@@ -23,6 +23,13 @@ GG_fnc_resetTeams = {
     GG_var_teamStageKills = [0, 0];
 };
 
+// friendly fire check (common\units.sqf): in free for all every unit is its own team
+CMN_fnc_teamOf = {
+    params ["_unit"];
+
+    [_unit, side group _unit] select GG_var_teamMode
+};
+
 // the team of a unit, sideUnknown in free for all; kept on the unit (server), so it is still known after its death
 GG_fnc_teamOf = {
     params ["_unit"];
@@ -106,23 +113,11 @@ GG_fnc_teamStageKill = {
         [_killer, _weaponNum, format ["Enemy killed, your team needs %1 more for the next weapon", _killsNeeded - _stageKills]] call GG_fnc_notifyStage;
     };
 
-    [GG_var_teamSides select _teamIndex, 1] call GG_fnc_changeTeamStage;
-};
-
-// moves a team _change stages: 1 up, -1 down (suicide with the demotion param)
-GG_fnc_changeTeamStage = {
-    params ["_side", "_change"];
-
-    private _teamIndex = GG_var_teamSides find _side;
-    if (_teamIndex == -1) exitWith {};
-
-    private _oldWeaponNum = GG_var_teamWeaponNums select _teamIndex;
-    private _weaponNum = (_oldWeaponNum + _change) max 0;
-    if (_weaponNum == _oldWeaponNum) exitWith {};
-
-    GG_var_teamWeaponNums set [_teamIndex, _weaponNum];
+    // the team's next stage
+    private _side = GG_var_teamSides select _teamIndex;
+    GG_var_teamWeaponNums set [_teamIndex, _weaponNum + 1];
     GG_var_teamStageKills set [_teamIndex, 0];
 
     private _members = (call GG_fnc_activeUnits) select {([_x] call GG_fnc_teamOf) == _side};
-    [_members, _weaponNum, GG_var_teamNames select _teamIndex, _change > 0] call GG_fnc_setStage;
+    [_members, _weaponNum + 1, GG_var_teamNames select _teamIndex] call GG_fnc_setStage;
 };

@@ -75,40 +75,8 @@ AIS_Effects_fnc_startUnconsciousView = {
             };
         };
 
-        _syncGpsEnabledLoopScript = [] spawn {
-            disableSerialization;
-
-            _gpsCtrl = (findDisplay 46) ctrlCreate ["RscMapControl", -420];
-            _gpsCtrl ctrlAddEventHandler ["Draw", {
-                params ["_display"];
-
-                uiNamespace setVariable ["MM_var_currentDisplay", _display];
-                MM_var_showUnitNamesOverride = false;
-
-                if !MM_var_gpsOpened then {
-                    MM_var_gpsOpened = true;
-
-                    if !(scriptDone MM_var_updateDrawArrayScript) then {
-                        terminate MM_var_updateDrawArrayScript;
-                        MM_var_updateDrawArrayScript = scriptNull;
-                    };
-
-                    [false] call MM_fnc_updateDrawArray;
-                };
-
-                [_display] call MM_fnc_drawIcons;
-            }];
-            uiNamespace setVariable ["SC_var_customGPS", _gpsCtrl];
-            _gpsCtrl ctrlMapSetPosition [1.4, 0.6, 0.295, 0.37];
-            _gpsCtrl ctrlCommit 0;
-
-            waitUntil {
-                _gpsCtrl ctrlMapAnimAdd [0, (0.06 * SC_var_mapZoomFactor), player];
-                ctrlMapAnimCommit _gpsCtrl;
-
-                false
-            };
-        };
+        // a GPS like the panel, on the player (the mapmarker mod draws on it as on the GPS)
+        uiNamespace setVariable ["SC_var_customGPS", [findDisplay 46, {player}, {0.06 * SC_var_mapZoomFactor}] call UI_fnc_createMinimap];
 
         _keyDownEhId = (findDisplay 46) displayAddEventHandler ["KeyDown", {
             params ["", "_key"];
@@ -150,12 +118,7 @@ AIS_Effects_fnc_startUnconsciousView = {
         };
 
         (findDisplay 46) displayRemoveEventHandler ["KeyDown", _keyDownEhId];
-        terminate _syncGpsEnabledLoopScript;
-        _gpsCtrl = uiNamespace getVariable ["SC_var_customGPS", controlNull];
-
-        if !(isNull _gpsCtrl) then {
-            ctrlDelete _gpsCtrl;
-        };
+        ctrlDelete (uiNamespace getVariable ["SC_var_customGPS", controlNull]);
 
         uiNamespace setVariable ["SC_var_customGPS", controlNull];
         _camera cameraEffect ["terminate", "back"];

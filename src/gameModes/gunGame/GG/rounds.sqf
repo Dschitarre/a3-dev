@@ -1,22 +1,88 @@
-// GunGame rounds (server, clients react): end of a round with the podium and the kill info, the map vote and the next
-// round on the new map without a mission restart (endless rotation).
+// GunGame round end (server, clients react): the podium and the kill info, then the mission ends; the server starts it
+// again for the next round (with the Map param Voting the players vote for its map at its start, GG\maps\maps.sqf).
 
 GG_var_podiumDuration = 15;         // seconds of podium and kill info
-GG_var_mapVoteDuration = 15;
-GG_var_mapVoteOptions = 3;
 GG_var_podiumLayer = 1013;          // cut layer of the podium (ui\ui.sqf screen text)
+
+// time limit Auto: GG_var_timeLimitSafety times the expected duration of a round, the leader needs a kill every
+// GG_var_timeLimitKillTime s plus this many per metre between two units (zone area / units); whole minutes in this range
+GG_var_timeLimitKillTime = [6, 0.2];
+GG_var_timeLimitSafety = 1.5;
+GG_var_timeLimitRange = [5, 45];
 
 // ---- server ----
 
+// seconds of the time limit (timeLimit param, 0: none) for the round that starts now
+GG_fnc_timeLimit = {
+    private _setting = "timeLimit" call BIS_fnc_getParamValue;
+
+    if (_setting == -1) exitWith {0};
+    if (_setting > 0) exitWith {60 * _setting};
+
+    private _stages = count GG_var_weaponList - 1;
+    private _kills = (_stages - 1) * GG_var_killsPerStage + 1;
+    private _units = 2 max (GG_var_wantedUnitAmount max count (allPlayers select {!(_x isKindOf "HeadlessClient_F")}));
+    private _spacing = sqrt (GG_var_mapArea / _units);
+    private _seconds = GG_var_timeLimitSafety * _kills * ((GG_var_timeLimitKillTime select 0) + (GG_var_timeLimitKillTime select 1) * _spacing);
+
+    60 * ((GG_var_timeLimitRange select 0) max (ceil (_seconds / 60)) min (GG_var_timeLimitRange select 1))
+};
+
+// scheduled, at the start of the round: when the time is up, the leader (in team mode the leading team) wins
+GG_fnc_runTimeLimit = {
+    private _seconds = call GG_fnc_timeLimit;
+
+    GG_var_roundEndTime = [0, serverTime + _seconds] select (_seconds > 0);
+    publicVariable "GG_var_roundEndTime";
+
+    if (_seconds <= 0) exitWith {};
+
+    waitUntil {
+        sleep 1;
+        GG_var_ended || {serverTime >= GG_var_roundEndTime}
+    };
+
+    private _timeUp = false;
+
+    // at once: a kill in the same frame must not end the round a second time
+    isNil {
+        if (!GG_var_ended) then {
+            GG_var_ended = true;
+            _timeUp = true;
+        };
+    };
+
+    if (!_timeUp) exitWith {};
+
+    if (!GG_var_teamMode) exitWith {
+        private _leader = (call GG_fnc_rankedUnits) param [0, objNull];
+        [[name _leader, "Nobody"] select (isNull _leader), [_leader]] spawn GG_fnc_endRound;
+    };
+
+    // the team further up the ladder, on the same stage the one with more kills on it
+    GG_var_teamWeaponNums params ["_stage0", "_stage1"];
+    GG_var_teamStageKills params ["_kills0", "_kills1"];
+
+    private _teamIndex = switch (true) do {
+        case (_stage0 != _stage1): {[0, 1] select (_stage1 > _stage0)};
+        case (_kills0 != _kills1): {[0, 1] select (_kills1 > _kills0)};
+        default {selectRandom [0, 1]};
+    };
+    private _side = GG_var_teamSides select _teamIndex;
+
+    [GG_var_teamNames select _teamIndex, (call GG_fnc_activeUnits) select {([_x] call GG_fnc_teamOf) == _side}] spawn GG_fnc_endRound;
+};
+
 /*
-    Scheduled: _winnerName (a unit's or a team's name) reached the end of the ladder. Kills no longer count
-    (GG_var_ended), the AI is parked and the players are frozen behind the podium; then the next map is voted (Map param
-    Random) and a new round starts on it with everyone back at the first weapon.
+    Scheduled: _winnerName (a unit's or a team's name) reached the end of the ladder with _winners (the unit, or the
+    active members of the team). Kills no longer count (GG_var_ended), the AI is parked and the players are frozen
+    behind the podium; then the mission ends.
 */
 GG_fnc_endRound = {
-    params ["_winnerName"];
+    params ["_winnerName", "_winners"];
 
     GG_var_ended = true;
+    GG_var_roundWon = true;
     publicVariable "GG_var_ended";
     call GG_fnc_refreshLeaderBoardServer;
 
@@ -34,19 +100,7 @@ GG_fnc_endRound = {
 
     sleep GG_var_podiumDuration;
 
-    private _mapIndex = call GG_fnc_nextMapIndex;
-
-    call GG_fnc_resetRound;
-    [_mapIndex] call GG_fnc_applyMap;
-
-    GG_var_weaponList = [GG_var_ladder] call GG_fnc_rollOptics;
-    publicVariable "GG_var_weaponList";
-
-    GG_var_ended = false;
-    publicVariable "GG_var_ended";
-    call GG_fnc_refreshLeaderBoardServer;
-
-    [] remoteExecCall ["GG_fnc_startRoundClient", [0, -2] select isDedicated];
+    [_winners] remoteExecCall ["GG_fnc_endMissionLocal", 0];
 };
 
 // the best three of the round: [name, team (sideUnknown in free for all), stage, kills, deaths, best streak]
@@ -63,56 +117,11 @@ GG_fnc_podiumData = {
     }
 };
 
-/*
-    Map param Random: the players vote between GG_var_mapVoteOptions other maps of the wanted size (mapSize param; any
-    other map if there is none), a fixed map is played again.
-*/
-GG_fnc_nextMapIndex = {
-    if (("Map" call BIS_fnc_getParamValue) != 0) exitWith {GG_var_mapIndex};
+// every machine: ends the mission at once, without the signature closing shot; the winners get the victory debriefing
+GG_fnc_endMissionLocal = {
+    params ["_winners"];
 
-    private _candidates = (call GG_fnc_mapsOfWantedSize) - [GG_var_mapIndex];
-
-    if (_candidates isEqualTo []) then {
-        for "_i" from 0 to (count (getArray (missionConfigFile >> "mapData")) - 1) do {
-            if (_i != GG_var_mapIndex) then {
-                _candidates pushBack _i;
-            };
-        };
-    };
-
-    if (_candidates isEqualTo []) exitWith {GG_var_mapIndex};
-
-    _candidates = _candidates call BIS_fnc_arrayShuffle;
-    _candidates resize (GG_var_mapVoteOptions min count _candidates);
-
-    // Map param texts: value v > 0 is row v - 1 of mapData[]
-    private _mapNames = getArray (missionConfigFile >> "Params" >> "Map" >> "texts");
-    private _options = _candidates apply {_mapNames select (_x + 1)};
-
-    _candidates select (["Next map", _options, GG_var_mapVoteDuration, true, true] call CMN_fnc_runVote)
-};
-
-// everyone (pool units too) back to the first weapon with empty stats, team ladders and the kill info reset
-GG_fnc_resetRound = {
-    {
-        [_x] call GG_fnc_resetLadderStats;
-        _x setVariable ["GG_var_lastSpawnPos", [0, 0, 0]];
-    } forEach ((entities [["CAManBase"], [], true, true]) select {_x getVariable ["GG_var_unitId", -1] != -1});
-
-    {
-        private _scores = getPlayerScores _x;
-
-        if (_scores isNotEqualTo []) then {
-            _x addPlayerScores ((_scores select [0, 5]) apply {-_x});
-        };
-    } forEach playableUnits;
-
-    GG_var_playerStats = createHashMap;
-    call GG_fnc_resetTeams;
-
-    if (!isNil "KF_fnc_resetKillInfo") then {
-        call KF_fnc_resetKillInfo;
-    };
+    ["end1", (!hasInterface) || {player in _winners}, false] call BIS_fnc_endMission;
 };
 
 // ---- client ----
@@ -182,15 +191,4 @@ GG_fnc_showPodium = {
         -1,
         false
     ] call UI_fnc_showTextBlocks;
-};
-
-// the next round runs: the player spawns into the (new) zone with the first weapon
-GG_fnc_startRoundClient = {
-    if (!hasInterface || {isNil "GG_var_playerSetUp"}) exitWith {};
-
-    GG_var_ended = false;
-    [GG_var_podiumLayer] call UI_fnc_hideTextBlocks;
-    GG_var_lastSpawnPos = [0, 0, 0];
-    call GG_fnc_refreshNextWeapon;
-    call GG_fnc_openRespawnScreen;
 };

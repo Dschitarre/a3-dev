@@ -8,7 +8,7 @@
 //                   them (the middle one the zone status); the timer's panel empties with the phase (grey fill)
 //   bottom right    the health bar where TDM / GunGame have it, above it the boost (while one is active) and the
 //                   distance to the safe zone (while outside of it); rows that are hidden leave no gap
-//   bottom left     the team mates like the SC group overview: name and distance, a thin health bar along the row
+//   bottom left     the player and the team mates like the SC group overview: name and distance, a thin health bar along the row
 // Sizes in grid cells. The rows of the right column and of the team are placed by BR_fnc_hudLayoutRows (BR\hud.sqf).
 
 #define BR_HUD_TOP_Y            (safeZoneY + UI_H(0.5))
@@ -166,10 +166,11 @@ class RscTitles {
             BR_HUD_BAR(boost, 1210, UI_COLOR_BAR_FILL)
             BR_HUD_BOX(zoneDistance, BR_HudBox, 1220, BR_HUD_RIGHT_COLUMN_X, BR_HUD_BOTTOM_Y, BR_HUD_RIGHT_W, BR_HUD_ROW_H, UI_TEXT_SMALL)
 
-            // bottom left: up to three team mates
+            // bottom left: the player and up to three team mates
             BR_HUD_TEAM_ROW(mate0, 1400)
             BR_HUD_TEAM_ROW(mate1, 1410)
             BR_HUD_TEAM_ROW(mate2, 1420)
+            BR_HUD_TEAM_ROW(mate3, 1430)
 
             // bottom center while aboard the aircraft: the jump prompt
             BR_HUD_BOX(jumpPrompt, BR_HudBox, 1230, BR_HUD_JUMP_X, BR_HUD_JUMP_Y, BR_HUD_JUMP_W, UI_ROW, UI_TEXT)

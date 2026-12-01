@@ -37,6 +37,10 @@ SC_fnc_moveJoiningPlayerToBase = {
 
 // client init (scheduled): called from initPlayerLocal.sqf after all functions are compiled; starts the client loops
 SC_fnc_initClient = {
+    // respawnTime param (the HUD's respawn countdown of group mates and the info board too)
+    SC_var_hudRespawnDelay = "respawnTime" call BIS_fnc_getParamValue;
+    setPlayerRespawnTime SC_var_hudRespawnDelay;
+
     // enableSimulationGlobal only works on the server
     [player, false] remoteExecCall ["enableSimulationGlobal", 2];
     0 fadeSound 0;
@@ -66,7 +70,8 @@ SC_fnc_initClient = {
     ] call UI_fnc_showTextBlocks;
 
     // a client that was connected when the mission started can get here before the server init is done;
-    // the client variables below use variables published by the server
+    // the client variables below use variables published by the server. Meanwhile the map vote at the start, if any.
+    [] spawn SC_fnc_startMapVoteClient;
     waitUntil {!(isNil "SC_var_serverInitDone")};
 
     call SC_fnc_initClientVars;
@@ -106,7 +111,7 @@ SC_fnc_initClient = {
 
             waitUntil {(player isNotEqualTo _oldUnit) && {alive player}};
 
-            setPlayerRespawnTime (getMissionConfigValue ["respawnDelay", 10]);
+            setPlayerRespawnTime ("respawnTime" call BIS_fnc_getParamValue);
             [_oldUnit, true] remoteExecCall ["hideObjectGlobal", 2];
             [_oldUnit, false] remoteExecCall ["enableSimulationGlobal", 2];
             [player, true] remoteExecCall ["enableSimulationGlobal", 2];
@@ -199,6 +204,7 @@ SC_fnc_initClient = {
             player setVariable ["SC_var_clientInitDone", true];
             [true] call SC_fnc_setEarplugsHooks;
             [] spawn SC_fnc_onRespawn;
+
         };
     };
 };

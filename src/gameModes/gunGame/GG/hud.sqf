@@ -35,7 +35,7 @@ GG_fnc_refreshLeaderBoardServer = {
     private _rankedUnits = call GG_fnc_rankedUnits;
 
     GG_var_leaderBoard = [
-        GG_var_ended,
+        GG_var_roundWon,
         (_rankedUnits select [0, 3]) apply {
             [_x getVariable ["GG_var_unitId", -1], name _x, [_x] call GG_fnc_teamOf, _x getVariable ["GG_var_weaponNum", 0], side group _x]
         },
@@ -51,13 +51,45 @@ GG_fnc_refreshLeaderBoardServer = {
     };
 };
 
+// the vote dialog (common\vote.sqf) hides the HUD, the leaderboard and the next weapons while it is open
+CMN_fnc_onVoteDialog = {
+    params ["_shown"];
+
+    GG_var_hudHidden = _shown;
+
+    private _hud = uiNamespace getVariable ["GG_rscHud", displayNull];
+
+    if (_shown) then {
+        // also again for a HUD created while the dialog was open (GG_fnc_startPlayer)
+        private _visible = (allControls _hud) select {ctrlShown _x};
+        GG_var_hudShownControls = (missionNamespace getVariable ["GG_var_hudShownControls", []]) + _visible;
+
+        {
+            _x ctrlShow false;
+        } forEach _visible;
+
+        [GG_var_leaderBoardLayer] call UI_fnc_hideTextBlocks;
+        [GG_var_nextWeaponsLayer] call UI_fnc_hideTextBlocks;
+    } else {
+        {
+            _x ctrlShow true;
+        } forEach (missionNamespace getVariable ["GG_var_hudShownControls", []]);
+
+        GG_var_hudShownControls = [];
+        call GG_fnc_refreshLeaderBoardClient;
+        call GG_fnc_refreshNextWeapon;
+    };
+};
+
 GG_fnc_refreshLeaderBoardClient = {
-    GG_var_leaderBoard params ["_ended", "_topEntries", "_rankedIds", "_teamWeaponNums"];
+    if (missionNamespace getVariable ["GG_var_hudHidden", false]) exitWith {};
+
+    GG_var_leaderBoard params ["_roundWon", "_topEntries", "_rankedIds", "_teamWeaponNums"];
 
     private _ownId = player getVariable ["GG_var_unitId", -1];
     private _rows = [];
 
-    if (_ended) then {
+    if (_roundWon) then {
         _rows pushBack "Round over, winners:";
     };
 
@@ -173,6 +205,7 @@ GG_fnc_guiLoop = {
     private _shownKills = -1;
     private _shownDeaths = -1;
     private _shownUnitCount = -1;
+    private _shownTimeLeft = "";
     private _kdRatio = 0;
 
     waitUntil {
@@ -211,9 +244,18 @@ GG_fnc_guiLoop = {
             _killsText ctrlSetText format ["Kills: %1 Deaths: %2", _kills, _deaths];
         };
 
-        if (_scoreChanged || {_unitCount != _shownUnitCount}) then {
+        // time limit (GG_var_roundEndTime, 0: none) as m:ss
+        private _timeLeft = "";
+
+        if (GG_var_roundEndTime > 0 && {!GG_var_ended}) then {
+            private _seconds = ceil ((GG_var_roundEndTime - serverTime) max 0);
+            _timeLeft = format [" Time: %1:%2%3", floor (_seconds / 60), ["", "0"] select (_seconds mod 60 < 10), _seconds mod 60];
+        };
+
+        if (_scoreChanged || {_unitCount != _shownUnitCount} || {_timeLeft != _shownTimeLeft}) then {
             _shownUnitCount = _unitCount;
-            _ratioText ctrlSetText format ["K/D: %1 Units: %2", _kdRatio, _unitCount];
+            _shownTimeLeft = _timeLeft;
+            _ratioText ctrlSetText format ["K/D: %1 Units: %2%3", _kdRatio, _unitCount, _timeLeft];
         };
 
         sleep GG_var_hudInterval;
@@ -229,6 +271,8 @@ GG_fnc_guiLoop = {
 GG_var_nextWeaponsPictureSize = 2;  // weapon pictures, relative to the text height
 
 GG_fnc_refreshNextWeapon = {
+    if (missionNamespace getVariable ["GG_var_hudHidden", false]) exitWith {};
+
     private _stagePanel = (uiNamespace getVariable ["GG_rscHud", displayNull]) displayCtrl 5;
 
     if (isNull _stagePanel) exitWith {};

@@ -36,7 +36,7 @@ class Header {
 };
 
 minPlayers = 1;
-maxPlayers = 46;
+maxPlayers = 50;
 
 briefing = 0;
 debriefing = 0;
@@ -45,6 +45,9 @@ respawn = 3;
 respawnDelay = 4;
 respawnDialog = 0;
 respawnOnStart = 0;
+// only the counter: free for all makes every player a renegade, for whom the engine finds no respawn marker and uses the
+// templates of respawn type Bird (the EG spectator)
+respawnTemplates[] = {"Counter"};
 respawnButton = 0;
 ReviveMode = 0;
 disabledAI = 0;

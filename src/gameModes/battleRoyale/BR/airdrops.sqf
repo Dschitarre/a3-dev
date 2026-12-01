@@ -32,10 +32,12 @@ BR_var_airdropThrowables = [1, 2];          // throwables (one class of the pool
 BR_var_airdropRolls = 2;                    // random loot rolls on top (BR_var_tierWeightsAirdrop); their ammo is for the crate's weapons
 BR_var_airdropKit = nil;                    // BR_fnc_initAirdropKit
 
+// airdrops param Few (2): only every other of these phases
 BR_fnc_isAirdropPhase = {
     params ["_phase", "_phaseCount"];
 
-    _phase >= BR_var_airdropFirstPhase && {_phase <= _phaseCount - BR_var_airdropQuietPhases}
+    _phase >= BR_var_airdropFirstPhase && {_phase <= _phaseCount - BR_var_airdropQuietPhases} &&
+        {BR_var_airdropAmount != 2 || {(_phase - BR_var_airdropFirstPhase) mod 2 == 0}}
 };
 
 // scheduled

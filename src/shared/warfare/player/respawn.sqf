@@ -198,7 +198,7 @@ SC_fnc_teleportToPlayZone = {
     setPlayerRespawnTime 0.1;
     [] spawn SC_fnc_onKilled;
     waitUntil {alive player};
-    setPlayerRespawnTime (getMissionConfigValue ["respawnDelay", 10]);
+    setPlayerRespawnTime ("respawnTime" call BIS_fnc_getParamValue);
     [player, true] remoteExecCall ["enableSimulationGlobal", 2];
 };
 

@@ -15,6 +15,7 @@ DM_fnc_initServer = {
     call DM_fnc_readParamsServer;
     call DM_fnc_initRoundStateServer;
     call DM_fnc_initAiPoolServer;
+    call CMN_fnc_initFriendlyFireServer;
 
     MM_var_restrictUnitIcons = true;
     publicVariable "MM_var_restrictUnitIcons";
@@ -161,6 +162,7 @@ DM_fnc_startModsServer = {
     };
 
     // kill cam: none once a round is decided (the warmup has no rounds)
+    call CMN_fnc_applyKillCamParam;
     KF_fnc_killCamRoundOver = {!DM_var_gameRunning && {!DM_var_inWarmup}};
     if (missionNamespace getVariable ["KF_cba_enabled", true]) then {
         call KF_fnc_startKillfeed;
@@ -270,7 +272,7 @@ DM_fnc_handleDisconnect = {
                 (units group _unit) isEqualTo [_unit] || {time > _timeout}
             };
 
-            _unit setSkill ([_unit] call CMN_fnc_aiSkill);
+            [_unit, [_unit] call CMN_fnc_aiSkill] call CMN_fnc_setSkill;
             _unit setVariable ["CMN_var_aiScript", [_unit] spawn DM_fnc_aiFight];
         };
 
@@ -352,6 +354,7 @@ DM_fnc_setupPlayer = {
     ["InitializePlayer", [player]] call BIS_fnc_dynamicGroups;
     (["DM_rscHud"] call BIS_fnc_rscLayer) cutRsc ["DM_rscHud", "PLAIN", 0, true];
 
+    call CMN_fnc_initFriendlyFireClient;
     player addEventHandler ["Killed", {_this call DM_fnc_killed}];
     player addEventHandler ["Respawn", {_this call DM_fnc_respawn}];
     player addEventHandler ["FiredMan", {_this call DM_fnc_firedMan}];

@@ -7,6 +7,7 @@ class ai {
     default = 1;
 };
 CMN_PARAM_AI_SKILL
+CMN_PARAM_FRIENDLY_FIRE
 class autoHeal {
     title = "Automatic Healing";
     values[] = {0, 1};
@@ -55,6 +56,8 @@ class equipPhaseDuration {
     default = 30;
 };
 CMN_PARAM_THIRD_PERSON
+CMN_PARAM_KILL_CAM
+CMN_PARAM_VOTE_TIME
 class loadouts {
     title = "Loadouts";
     values[] = {0, 1};

@@ -92,9 +92,10 @@ MM_fnc_unitCount = {
 
 // the name label of an icon, grouped by its relevance (MM_fnc_groupLabels); without names (setting) an empty label
 // that only shows the group count, on the GPS none. _alwaysShow: a fixed label (e.g. "Spawn Truck") that always shows,
-// also on the GPS and without hover, and takes no part in the grouping
+// also on the GPS and without hover, and takes no part in the grouping. _nameMode (MM_fnc_nameMode): 0 as set, 1 always
+// on the full maps, 2 only while the Windows key is held; 1 and 2 take no part in the grouping
 MM_fnc_addNameEntry = {
-    params ["_entity", "_isNear", "_offsetToRight", "_icon", "_color", "_text", "_relevance", ["_alwaysShow", false]];
+    params ["_entity", "_isNear", "_offsetToRight", "_icon", "_color", "_text", "_relevance", ["_alwaysShow", false], ["_nameMode", 0]];
 
     if (_alwaysShow) exitWith {
         MM_var_preDrawArray pushBack [_entity, _isNear, _offsetToRight, false, _icon, _color, 0, _text, 2, 0.0495, true];
@@ -104,8 +105,17 @@ MM_fnc_addNameEntry = {
 
     if (_showNames || {MM_var_groupLabels && {!MM_var_gpsOpened}}) then {
         MM_var_preDrawArray pushBack [_entity, _isNear, _offsetToRight, false, _icon, _color, 0,
-            ["", _text] select _showNames, 2, 0.0495, false, _relevance];
+            ["", _text] select (_showNames || {_nameMode != 0}), 2, 0.0495, false, _relevance, _nameMode];
     };
+};
+
+// MM_var_groupNamesAlways: 1 (always) for _units with one of the viewed unit's group, else 2 (Windows key); 0 without it
+MM_fnc_nameMode = {
+    params ["_units", "_unit", "_groupUnits"];
+
+    if !(missionNamespace getVariable ["MM_var_groupNamesAlways", false]) exitWith {0};
+
+    [2, 1] select ((_units findIf {_x isEqualTo _unit || {_x in _groupUnits}}) != -1)
 };
 
 MM_fnc_addUnitIcon = {
@@ -134,7 +144,8 @@ MM_fnc_addUnitIcon = {
     private _relevance = [_target, _unit, _groupUnits] call MM_fnc_unitRelevance;
 
     MM_var_preDrawArray pushBack [_target, _isNear, 0, !_isUnconscious, _icon, _color, _size, "", 1, 0, true];
-    [_target, _isNear, 55, "iconMan", MM_var_colorWhite, [_target] call MM_fnc_unitName, _relevance] call MM_fnc_addNameEntry;
+    [_target, _isNear, 55, "iconMan", MM_var_colorWhite, [_target] call MM_fnc_unitName, _relevance, false,
+        [[_target], _unit, _groupUnits] call MM_fnc_nameMode] call MM_fnc_addNameEntry;
 };
 
 MM_fnc_addParachuteIcon = {
@@ -155,7 +166,7 @@ MM_fnc_addParachuteIcon = {
 
     MM_var_preDrawArray pushBack [_target, _isNear, 0, false, "iconParachute", _color, MM_var_parachuteIconSize, "", 1, 0, true];
     [_target, _isNear, 3 * MM_var_parachuteIconSize, "iconParachute", MM_var_colorWhite,
-        [_driver] call MM_fnc_unitName, _relevance] call MM_fnc_addNameEntry;
+        [_driver] call MM_fnc_unitName, _relevance, false, [[_driver], _unit, _groupUnits] call MM_fnc_nameMode] call MM_fnc_addNameEntry;
 };
 
 // "Hunter (destroyed) [J. Doe, A. Smith (dead), + 2 alive]"
@@ -261,7 +272,8 @@ MM_fnc_addVehicleIcon = {
     };
 
     MM_var_preDrawArray pushBack [_vehicle, _isNear, 0, true, _icon, _color, _size, "", 1, 0, true];
-    [_vehicle, _isNear, 3 * _size, _icon, MM_var_colorWhite, _label, _relevance, _isFixedLabel] call MM_fnc_addNameEntry;
+    [_vehicle, _isNear, 3 * _size, _icon, MM_var_colorWhite, _label, _relevance, _isFixedLabel,
+        [_crew, _unit, _groupUnits] call MM_fnc_nameMode] call MM_fnc_addNameEntry;
 };
 
 // the vehicles without living crew that a game mode shows to one of the shown sides (MM_var_showWhenEmpty) and that
@@ -309,9 +321,10 @@ MM_fnc_updateDrawArray = {
     private _drawnVehicles = [];
     private _sliceStart = diag_tickTime;
     private _shownSides = [_unit] call MM_fnc_shownSides;
+    private _groupOnly = (missionNamespace getVariable ["MM_var_showGroupUnitsOnly", false]) && {count _shownSides == 1};
 
-    // the EG spectator draws units and crewed vehicles on its map itself
-    private _unitLists = if (MM_var_spectatorMapOpened) then {[]} else {
+    // the EG spectator draws units and crewed vehicles on its map itself, unless the mode removed its drawing
+    private _unitLists = if (MM_var_spectatorMapOpened && {!(missionNamespace getVariable ["MM_var_drawUnitsOnSpectatorMap", false])}) then {[]} else {
         _shownSides apply {"MM_var_units" + ([_x] call MM_fnc_getSideString)}
     };
 
@@ -324,6 +337,7 @@ MM_fnc_updateDrawArray = {
             !isNull _target && {simulationEnabled _target} &&
                 {!(missionNamespace getVariable ["MM_var_showOwnUnitOnly", false]) ||
                 {_target isEqualTo _unit}} &&
+                {!_groupOnly || {_target isEqualTo _unit} || {_target in _groupUnits}} &&
                 {!MM_var_gpsOpened ||
                 {[uiNamespace getVariable "MM_var_currentDisplay",
                 getPosWorldVisual _target] call MM_fnc_isPosVisibleOnGps}} && {
@@ -421,17 +435,26 @@ MM_fnc_buildDrawArray = {
     private _labels = []; // [relevance, entity, isNear, offsetToRight, textSize, alwaysShow, label texts]
 
     private _drawArray = MM_var_preDrawArray apply {
-        _x params ["_entity", "_isNear", "_offsetToRight", "", "", "", "_size", "_text", "", "_textSize", "_alwaysShow", ["_relevance", -1]];
+        _x params ["_entity", "_isNear", "_offsetToRight", "", "", "", "_size", "_text", "", "_textSize", "_alwaysShow", ["_relevance", -1], ["_nameMode", 0]];
 
         private _entry = _x call MM_fnc_prepareDrawEntry;
 
         if (_relevance >= 0 && {_size == 0}) then {
 
-            // ungrouped (switched off, GPS): the text where names show without hover
-            private _labelTexts = [["", _text] select (_alwaysShow || {!MM_var_showUnitNamesOnlyOnHover}), _text];
+            // ungrouped (switched off, GPS): the text where names show without hover; name modes 1 / 2: the text always
+            // / only with the Windows key (MM_fnc_drawIcons), not grouped
+            private _labelTexts = switch (_nameMode) do {
+                case 1: {[_text, _text]};
+                case 2: {["", _text]};
+                default {[["", _text] select (_alwaysShow || {!MM_var_showUnitNamesOnlyOnHover}), _text]};
+            };
 
             _entry set [7, _labelTexts];
-            _labels pushBack [_relevance, _entity, _isNear, _offsetToRight, _textSize, _alwaysShow, _labelTexts];
+            _entry set [8, _nameMode];
+
+            if (_nameMode == 0) then {
+                _labels pushBack [_relevance, _entity, _isNear, _offsetToRight, _textSize, _alwaysShow, _labelTexts];
+            };
         };
 
         _entry
@@ -666,11 +689,13 @@ MM_fnc_drawIcons = {
     params ["_mapCtrl"];
 
     private _parentIdd = ctrlIDD ctrlParent _mapCtrl;
-    private _isSpectatorMap = _parentIdd == MM_var_spectatorDisplay;
+    // a game mode's own minimap (MM_fnc_addMinimap) counts as a GPS, whatever display it is on
+    private _isMinimap = _mapCtrl getVariable ["MM_var_minimap", false];
+    private _isSpectatorMap = !_isMinimap && {_parentIdd == MM_var_spectatorDisplay};
 
     uiNamespace setVariable ["MM_var_currentDisplay", _mapCtrl];
-    MM_var_gpsOpened = !(_parentIdd in MM_var_fullMapIdds);
-    MM_var_showAllSidesOverride = _parentIdd in MM_var_allSidesMapIdds;
+    MM_var_gpsOpened = _isMinimap || {!(_parentIdd in MM_var_fullMapIdds)};
+    MM_var_showAllSidesOverride = !_isMinimap && {_parentIdd in MM_var_allSidesMapIdds};
 
     // switched between GPS (no names), map and EG spectator map, or the list is stale: rebuild now
     if (
@@ -716,7 +741,7 @@ MM_fnc_drawIcons = {
     };
 
     {
-        _x params ["_entity", "_isNear", "_offsetToRight", "_calculateDir", "_textSize", "_alwaysShow", "_args", "_labelTexts"];
+        _x params ["_entity", "_isNear", "_offsetToRight", "_calculateDir", "_textSize", "_alwaysShow", "_args", "_labelTexts", ["_nameMode", 0]];
 
         // a label: [text placed by the grouping, whole text]
         private _isLabel = _labelTexts isNotEqualTo [];
@@ -729,7 +754,7 @@ MM_fnc_drawIcons = {
             private _pos = if (_move isEqualTo []) then {getPosWorldVisual _entity} else {_far select 0};
             private _cursorDistance = if(_hoverOnly &&
                 {!_alwaysShow}) then {(_mapCtrl ctrlMapWorldToScreen _pos) distance _mousePos} else {0};
-            private _isVisible = _alwaysShow || {_showOptional && {!_hoverOnly || {_cursorDistance < MM_var_hoverRadius}}};
+            private _isVisible = _alwaysShow || {_showOptional && {_nameMode != 0 || {!_hoverOnly} || {_cursorDistance < MM_var_hoverRadius}}};
             private _isHovered = false;
 
             if (_isLabel && {_trackNearest}) then {
@@ -743,7 +768,7 @@ MM_fnc_drawIcons = {
             if (_isLabel) then {
 
                 // a hovered name shows whole and on top (only the nearest one), the others as placed
-                _isHovered = _isVisible && {_hoverOnly} && {!_alwaysShow};
+                _isHovered = _isVisible && {_hoverOnly} && {!_alwaysShow} && {_nameMode == 0};
 
                 private _text = _labelTexts select ([0, 1] select (_isHovered || _forceNames));
 

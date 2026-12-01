@@ -73,7 +73,7 @@ BR_var_aiFlankAngle = 80;           // a stalled fight is tried once from the si
 BR_fnc_prepareAi = {
     params ["_unit"];
 
-    [_unit] call BR_fnc_applyBaseLoadout;
+    [_unit, true] call BR_fnc_applyBaseLoadout;
     _unit setVariable ["BR_var_aiState", "aboard"];
     _unit setVariable ["BR_var_lootStops", 0];
     [_unit] call BR_fnc_initAiCombatant;
@@ -86,8 +86,7 @@ BR_fnc_initAiCombatant = {
     private _range = (BR_var_aiLootStops select 1) - (BR_var_aiLootStops select 0);
 
     [_unit] call BR_fnc_makeRenegade;
-    _unit setSkill ([_unit] call CMN_fnc_aiSkill);
-    _unit setSkill ["courage", 1];
+    [_unit, [_unit] call CMN_fnc_aiSkill, [["courage", 1]]] call CMN_fnc_setSkill;
     _unit setVariable ["BR_var_lootStopsWanted", (BR_var_aiLootStops select 0) + floor random (_range + 1)];
     _unit setVariable ["BR_var_ignoresGroup", grpNull];
     _unit setVariable ["BR_var_aiTravelMode", nil];

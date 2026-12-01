@@ -305,6 +305,40 @@ UI_fnc_fitText = {
     _fitted
 };
 
+// ---- minimap (client) ----
+
+UI_var_minimapPosition = [1.4, 0.6, 0.295, 0.37];   // ctrlMapSetPosition: bottom right, where the GPS panel is
+
+/*
+    A minimap like the GPS panel on _display (the downed screen, a spectator): centred every frame on what _center
+    returns (an object or a position) at the scale _scale returns. The mapmarker mod draws its units on it as on the
+    GPS (MM_fnc_addMinimap). Delete it with ctrlDelete.
+*/
+UI_fnc_createMinimap = {
+    params ["_display", "_center", "_scale"];
+
+    private _map = _display ctrlCreate ["RscMapControl", -1];
+
+    _map ctrlMapSetPosition UI_var_minimapPosition;
+    _map ctrlCommit 0;
+    _map ctrlEnable false;
+    _map setVariable ["UI_var_minimapCenter", _center];
+    _map setVariable ["UI_var_minimapScale", _scale];
+
+    _map ctrlAddEventHandler ["Draw", {
+        params ["_map"];
+
+        _map ctrlMapAnimAdd [0, call (_map getVariable "UI_var_minimapScale"), call (_map getVariable "UI_var_minimapCenter")];
+        ctrlMapAnimCommit _map;
+    }];
+
+    if (!isNil "MM_fnc_addMinimap") then {
+        [_map] call MM_fnc_addMinimap;
+    };
+
+    _map
+};
+
 // ---- vehicle pictures (client) ----
 /*
     The side views of vehicles (config "picture") cover very different shares of their texture: a truck most of it, a

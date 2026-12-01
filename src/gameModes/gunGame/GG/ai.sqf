@@ -84,7 +84,7 @@ GG_fnc_updateWantedUnitAmount = {
     };
 };
 
-// suspends surplus AI and spawns pool units while units are missing; pauses while a round end runs
+// suspends surplus AI and spawns pool units while units are missing; pauses while no fight runs (map vote, round end)
 GG_fnc_suspendAiLoop = {
     waitUntil {
         if (!GG_var_ended) then {
@@ -180,7 +180,7 @@ GG_fnc_spawnAi = {
     [_unit] call GG_fnc_startSpawnProtection;
     _unit enableSimulationGlobal true;
     _unit addPlayerScores [0, 0, 0, 0, 0];
-    _unit setSkill ([_unit] call CMN_fnc_aiSkill);
+    [_unit, [_unit] call CMN_fnc_aiSkill] call CMN_fnc_setSkill;
     (group _unit) setCombatBehaviour "COMBAT";
     _unit setCombatBehaviour "COMBAT";
     (group _unit) setCombatMode "RED";

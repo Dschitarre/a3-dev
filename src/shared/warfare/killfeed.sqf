@@ -121,6 +121,7 @@ SC_fnc_initKillFeedServer = {
     };
 
     // kill cam: the killer's rank before his name, none once the round is over
+    call CMN_fnc_applyKillCamParam;
     KF_fnc_killCamRank = {
         params ["_unit"];
 

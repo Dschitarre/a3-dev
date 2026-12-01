@@ -139,7 +139,7 @@ GG_fnc_openRespawnScreen = {
     GG_var_respawnScreenScript = [] spawn GG_fnc_respawnScreen;
 };
 
-// "press space", then spawn; a round end (GG_var_ended) closes it, the next round opens it again
+// "press space", then spawn; a round end (GG_var_ended) closes it
 GG_fnc_respawnScreen = {
     if (!isNull GG_var_playZoneLoopScript) then {
         terminate GG_var_playZoneLoopScript;

@@ -436,7 +436,6 @@ SC_var_hudRoleIcons = createHashMapFromArray ([
 
 SC_var_hudHealIcon = "\A3\ui_f\data\IGUI\Cfg\Actions\heal_ca.paa";
 SC_var_hudDeadIcon = "\A3\ui_f\data\IGUI\Cfg\Revive\overlayIcons\d100_ca.paa";
-SC_var_hudRespawnDelay = getMissionConfigValue ["respawnDelay", 10];
 
 // state icons relative to the icon column: the dead icon (skull in a circle) has more empty border than the other
 // icons, drawn this much larger it fills the whole row height; the heal icon fills its whole texture and is drawn

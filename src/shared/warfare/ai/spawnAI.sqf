@@ -242,7 +242,7 @@ SC_fnc_spawnAi = {
         [_unit, true] call SC_fnc_joinSquad;
     };
     _unit setVariable ["SC_var_name", ([_unit] call SC_fnc_getName), true];
-    _unit setSkill (_unit getVariable "SC_var_aiSkill");
+    [_unit, _unit getVariable "SC_var_aiSkill"] call CMN_fnc_setSkill;
 
     // no radio protocol: the squad leaders' orders ("2, move to ...") would show in the players' chat
     _unit disableAI "RADIOPROTOCOL";

@@ -262,7 +262,7 @@ SC_var_infoTopics = [
             ["Play zone"] call SC_fnc_infoHeading,
             [_playZoneText + "Entering an enemy base starts a 15 s countdown. Inside your own base the inventory is locked: use the arsenal there."] call SC_fnc_infoParagraph,
             ["Round end and map vote"] call SC_fnc_infoHeading,
-            [format ["When a side reaches 100 points, a camera circles the play area and the end screen shows the winner, the round duration, the MVPs (most XP, kills, captures and revives) and the leaderboard of all players. Vote for the next map within %1 s; you can change your vote until then. The map with the most votes wins (a tie is decided randomly, Random if nobody votes), it is shown for %2 s, then the mission ends. Your XP, rank, perks and statistics are saved.", SC_var_mapVoteDuration, SC_var_mapVoteResultTime]] call SC_fnc_infoParagraph
+            [format ["When a side reaches 100 points, a camera circles the play area and the end screen shows the winner, the round duration, the MVPs (most XP, kills, captures and revives) and the leaderboard of all players for %1 s, then the mission starts again. Your XP, rank, perks and statistics are saved. With the map setting Voting, everyone votes for the map at the start of the mission (%2 s; a tie or no vote at all is decided randomly).", SC_var_roundEndScreenDuration, "voteTime" call BIS_fnc_getParamValue]] call SC_fnc_infoParagraph
         ] joinString ""
     }],
     ["ranks", "Ranks & XP", {

@@ -44,6 +44,9 @@ param(
 
 $ErrorActionPreference = "Stop"
 $Root = Split-Path $PSScriptRoot -Parent
+# staging folders and AddonBuilder's temp files on the local disk: the repo lies in a Google Drive folder, whose file
+# system makes writing thousands of small files very slow; only the finished PBOs go to build\
+$WorkRoot = Join-Path $env:LOCALAPPDATA "a3-dev\build"
 . (Join-Path $PSScriptRoot 'culling.ps1')
 . (Join-Path $PSScriptRoot 'hideTerrainObjects.ps1')
 
@@ -152,7 +155,7 @@ function Start-PackJob($Job) {
         "`"$($Job.Destination)`"",
         "`"-include=$Root\cfg\include.lst`"",
         "`"-sign=$Root\cfg\keys\$script:KeyName.biprivatekey`"",
-        "`"-temp=$Root\build\tmp\$($Job.Name)`"", # own temp folder per PBO, so parallel builds don't clear each other's files
+        "`"-temp=$WorkRoot\tmp\$($Job.Name)`"", # own temp folder per PBO, so parallel builds don't clear each other's files
         # without it AddonBuilder asks the Steam client for the tools folder and fails when Steam is not running
         "`"-toolsDirectory=$(Split-Path (Split-Path $script:AddonBuilder -Parent) -Parent)`"",
         "-clear"
@@ -295,7 +298,7 @@ function Build-Mission([string]$GameModeName, [string]$MapName) {
     $missionPath = if ($StageOnly) {
         Join-Path $Root "build\stage\$missionFolder\$missionName"
     } else {
-        Join-Path $outputDir $missionName
+        Join-Path $WorkRoot "stage\$missionFolder\$missionName"
     }
 
     Write-Host "mission $missionName"
@@ -332,50 +335,16 @@ function Build-Mission([string]$GameModeName, [string]$MapName) {
 
     $clientProfilePath = Read-Cfg clientProfilePath -Optional
     if ($clientProfilePath) {
-        Update-ProfileCopy $missionPath (Join-Path $clientProfilePath "$missionFolder\$missionName") $missionName
+        Update-ProfileCopy $missionPath (Join-Path $clientProfilePath "$missionFolder\$missionName")
     }
 
     New-PackJob $missionPath $outputDir
 }
 
-# The unpacked copy in the client profile (for Eden). Its mission.sqm may have been edited and saved in Eden: a copy
-# whose mission.sqm is neither the one the last build put there (build\profileCopies.json) nor the new one keeps that
-# mission.sqm, so an Eden edit is never lost, and gets everything else new; take the edit into src\...\missionFiles,
-# then the next build replaces the copy as a whole.
-function Update-ProfileCopy([string]$MissionPath, [string]$ProfileCopy, [string]$MissionName) {
-    $record = Join-Path $Root 'build\profileCopies.json'
-    $hashes = @{}
-    if (Test-Path $record) {
-        (Get-Content $record -Raw | ConvertFrom-Json).PSObject.Properties | ForEach-Object { $hashes[$_.Name] = $_.Value }
-    }
-    $newHash = (Get-FileHash (Join-Path $MissionPath 'mission.sqm')).Hash
-    $profileSqm = Join-Path $ProfileCopy 'mission.sqm'
-
-    if (Test-Path $profileSqm) {
-        $currentHash = (Get-FileHash $profileSqm).Hash
-        if ($currentHash -ne $newHash -and $currentHash -ne $hashes[$MissionName]) {
-            # files the game has open (mission loaded in the client) stay as they are
-            $failed = 0
-            Get-ChildItem $ProfileCopy -Recurse -File -Force | Where-Object { $_.FullName -ne $profileSqm } | ForEach-Object {
-                try { Remove-Item -LiteralPath $_.FullName -Force -ErrorAction Stop } catch { $failed++ }
-            }
-            Get-ChildItem $MissionPath -Recurse -File -Force | Where-Object { $_.Name -ne 'mission.sqm' -or $_.DirectoryName -ne $MissionPath } | ForEach-Object {
-                $target = Join-Path $ProfileCopy $_.FullName.Substring($MissionPath.Length + 1)
-                try {
-                    New-Item -ItemType Directory -Force (Split-Path $target) | Out-Null
-                    Copy-Item -LiteralPath $_.FullName $target -Force -ErrorAction Stop
-                } catch { $failed++ }
-            }
-            Write-Warning "$ProfileCopy\mission.sqm was edited in Eden: kept it, the rest of the profile copy is updated (move the edit into src)"
-            if ($failed) { Write-Warning "$ProfileCopy`: $failed file(s) in use, not replaced (close the mission in the game and build again)" }
-            return
-        }
-    }
-
+# The unpacked copy in the client profile (for Eden): replaced as a whole on every build, mission.sqm included.
+function Update-ProfileCopy([string]$MissionPath, [string]$ProfileCopy) {
     Remove-Directory $ProfileCopy
     Copy-Item $MissionPath $ProfileCopy -Recurse
-    $hashes[$MissionName] = $newHash
-    $hashes | ConvertTo-Json | Set-Content $record -Encoding UTF8
 }
 
 # ---- mods ----

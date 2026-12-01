@@ -1,4 +1,4 @@
-// Shared TDM/GunGame units (CMN_): AI pool, taking over a unit as player, spawn helpers.
+// Shared units (CMN_): AI pool, AI skill, taking over a unit as player, spawn helpers.
 // Copied into each mission as common\ (cfg\sharedLibs.txt: common|common); compiled by the mode's <TAG>unctions.sqf.
 
 // ---- AI pool and player takeover (server) ----
@@ -118,6 +118,157 @@ CMN_fnc_aiSkill = {
     ([] call CMN_fnc_aiSkillLevel) params ["_skillMin", "_skillRange"];
 
     _unit getVariable ["CMN_var_aiSkill", _skillMin + _skillRange / 2]
+};
+
+// ---- AI skill independent of the server difficulty ----
+// The difficulty of the server (server profile: skillAI, precisionAI) scales every value set by setSkill. The final
+// values (skillFinal) are measured once per machine for every sub-skill and inverted, so that a skill works out as on
+// a server with both at 100 %: the final value is the CfgAISkill curve of the skill.
+
+CMN_var_subSkills = ["aimingAccuracy", "aimingShake", "aimingSpeed", "endurance", "spotDistance", "spotTime", "courage", "reloadSpeed", "commanding", "general"];
+CMN_var_skillCalibrationSteps = 20;
+
+// the CfgAISkill curve of a sub-skill ([skill, final, skill, final, ...], linear in between) at _skill
+CMN_fnc_configSkillFinal = {
+    params ["_subSkill", "_skill"];
+
+    private _curve = getArray (configFile >> "CfgAISkill" >> _subSkill);
+
+    if (count _curve < 4) exitWith {_skill};
+
+    private _points = [];
+
+    for "_i" from 0 to (count _curve - 2) step 2 do {
+        _points pushBack [_curve select _i, _curve select (_i + 1)];
+    };
+
+    [_points, _skill] call CMN_fnc_interpolate
+};
+
+// _points: [[x, y], ...] with ascending x; y at x = _at, linear in between, the end values outside
+CMN_fnc_interpolate = {
+    params ["_points", "_at"];
+
+    if (_at <= ((_points select 0) select 0)) exitWith {(_points select 0) select 1};
+
+    private _result = (_points select (count _points - 1)) select 1;
+
+    for "_i" from 1 to (count _points - 1) do {
+        (_points select (_i - 1)) params ["_x0", "_y0"];
+        (_points select _i) params ["_x1", "_y1"];
+
+        if (_at <= _x1) exitWith {
+            _result = if (_x1 > _x0) then {_y0 + (_y1 - _y0) * (_at - _x0) / (_x1 - _x0)} else {_y1};
+        };
+    };
+
+    _result
+};
+
+// once per machine, on a local AI unit (its skill is set right after): [skill, skillFinal] points of every sub-skill
+CMN_fnc_calibrateSkill = {
+    params ["_unit"];
+
+    CMN_var_skillCalibration = createHashMap;
+
+    {
+        private _subSkill = _x;
+        private _points = [];
+
+        for "_i" from 0 to CMN_var_skillCalibrationSteps do {
+            private _skill = _i / CMN_var_skillCalibrationSteps;
+            _unit setSkill [_subSkill, _skill];
+            _points pushBack [_skill, _unit skillFinal _subSkill];
+        };
+
+        CMN_var_skillCalibration set [_subSkill, _points];
+    } forEach CMN_var_subSkills;
+};
+
+/*
+    Sets the skill of a local AI unit (all sub-skills _skill, _overrides: [[sub-skill, skill], ...]) so that its final
+    values are those of a server with the difficulty's AI skill and precision at 100 %. Final values the difficulty
+    does not reach get the highest skill.
+*/
+CMN_fnc_setSkill = {
+    params ["_unit", "_skill", ["_overrides", []]];
+
+    if (isNil "CMN_var_skillCalibration") then {
+        [_unit] call CMN_fnc_calibrateSkill;
+    };
+
+    private _overrideMap = createHashMapFromArray _overrides;
+
+    {
+        private _wantedFinal = [_x, _overrideMap getOrDefault [_x, _skill]] call CMN_fnc_configSkillFinal;
+        // measured skillFinal -> skill: the measured points with swapped axes (skillFinal grows with the skill)
+        private _points = (CMN_var_skillCalibration get _x) apply {[_x select 1, _x select 0]};
+
+        _unit setSkill [_x, [_points, _wantedFinal] call CMN_fnc_interpolate];
+    } forEach CMN_var_subSkills;
+};
+
+// ---- friendly fire (friendlyFire param, CMN_PARAM_FRIENDLY_FIRE) ----
+
+// the team of a unit for the friendly fire check; a mode with other teams sets its own after this file is compiled
+CMN_fnc_teamOf = {
+    params ["_unit"];
+
+    side group _unit
+};
+
+// whether the damage to _unit by _instigator (without one: the commander of _source) is friendly fire the param
+// switched off; own damage never is
+CMN_fnc_isBlockedFriendlyFire = {
+    params ["_unit", "_source", "_instigator"];
+
+    if (isNil "CMN_var_friendlyFireOff") then {
+        CMN_var_friendlyFireOff = (["friendlyFire", 1] call BIS_fnc_getParamValue) == 0;
+    };
+
+    if (!CMN_var_friendlyFireOff) exitWith {false};
+
+    if (isNull _instigator) then {
+        _instigator = effectiveCommander _source;
+    };
+
+    !isNull _instigator && {_instigator != _unit} && {_instigator isKindOf "CAManBase"} &&
+        {([_unit] call CMN_fnc_teamOf) isEqualTo ([_instigator] call CMN_fnc_teamOf)}
+};
+
+// "HandleDamage" of the modes without AIS (AIS checks it in its own handler): blocked friendly fire changes nothing
+CMN_fnc_friendlyFireHandleDamage = {
+    params ["_unit", "", "", "_source", "", "_hitIndex", "_instigator"];
+
+    if ([_unit, _source, _instigator] call CMN_fnc_isBlockedFriendlyFire) then {
+        [damage _unit, _unit getHitIndex _hitIndex] select (_hitIndex >= 0)
+    }
+};
+
+CMN_fnc_addFriendlyFireHandler = {
+    params ["_unit"];
+
+    _unit removeEventHandler ["HandleDamage", _unit getVariable ["CMN_var_friendlyFireEh", -1]];
+    _unit setVariable ["CMN_var_friendlyFireEh", _unit addEventHandler ["HandleDamage", {_this call CMN_fnc_friendlyFireHandleDamage}]];
+};
+
+// modes without AIS, friendly fire off, server init: the handler on every playable unit and every respawned one
+CMN_fnc_initFriendlyFireServer = {
+    if ((["friendlyFire", 1] call BIS_fnc_getParamValue) != 0) exitWith {};
+
+    {
+        [_x] call CMN_fnc_addFriendlyFireHandler;
+    } forEach (playableUnits + switchableUnits);
+
+    addMissionEventHandler ["EntityRespawned", {[_this select 0] call CMN_fnc_addFriendlyFireHandler}];
+};
+
+// modes without AIS, friendly fire off, player setup: the handler on the player and his respawned units
+CMN_fnc_initFriendlyFireClient = {
+    if ((["friendlyFire", 1] call BIS_fnc_getParamValue) != 0) exitWith {};
+
+    [player] call CMN_fnc_addFriendlyFireHandler;
+    player addEventHandler ["Respawn", {[_this select 0] call CMN_fnc_addFriendlyFireHandler}];
 };
 
 /*

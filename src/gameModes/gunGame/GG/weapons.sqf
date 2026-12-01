@@ -184,12 +184,8 @@ GG_fnc_entityKilled = {
     _unit setVariable ["GG_var_deaths", (_unit getVariable ["GG_var_deaths", 0]) + 1, true];
     _unit setVariable ["GG_var_streak", 0];
 
-    // suicide (own grenade, fall, ...): no progress; with the demotion param one weapon back
+    // suicide (own grenade, fall, ...): no progress
     if (isNull _instigator || {_instigator == _unit}) exitWith {
-        if (GG_var_demotion) then {
-            [_unit] call GG_fnc_demote;
-        };
-
         call GG_fnc_refreshLeaderBoardServer;
     };
 
@@ -236,34 +232,15 @@ GG_fnc_stageKill = {
     [[_unit], _weaponNum + 1, name _unit] call GG_fnc_setStage;
 };
 
-// demotion param: a suicide costs one weapon (in team mode the team's)
-GG_fnc_demote = {
-    params ["_unit"];
-
-    if (GG_var_teamMode) exitWith {
-        [[_unit] call GG_fnc_teamOf, -1] call GG_fnc_changeTeamStage;
-    };
-
-    private _weaponNum = _unit getVariable ["GG_var_weaponNum", 0];
-
-    if (_weaponNum > 0) then {
-        [[_unit], _weaponNum - 1, name _unit, false] call GG_fnc_setStage;
-    };
-};
-
 /*
-    New stage and weapon for _units (one unit, or the active members of a team). A promotion is announced on the last
-    stages and wins the round at the end of the ladder; _displayName: the unit's or the team's name.
+    Next stage and weapon for _units (one unit, or the active members of a team), announced on the last stages; the
+    end of the ladder wins the round. _displayName: the unit's or the team's name.
 */
 GG_fnc_setStage = {
-    params ["_units", "_weaponNum", "_displayName", ["_promoted", true]];
+    params ["_units", "_weaponNum", "_displayName"];
 
     private _lastWeaponNum = count GG_var_weaponList - 1;
-    private _text = if (_promoted) then {
-        format ["Next weapon, %1 left", _lastWeaponNum - _weaponNum]
-    } else {
-        "Suicide, one weapon back"
-    };
+    private _text = format ["Next weapon, %1 left", _lastWeaponNum - _weaponNum];
 
     {
         [_x, _weaponNum] call GG_fnc_setWeaponNum;
@@ -271,13 +248,11 @@ GG_fnc_setStage = {
         [_x, _weaponNum, _text] call GG_fnc_notifyStage;
     } forEach _units;
 
-    if (!_promoted) exitWith {};
-
     switch (_lastWeaponNum - _weaponNum) do {
         case 0: {
             // at once: kills in the same frame must not count any more
             GG_var_ended = true;
-            [_displayName] spawn GG_fnc_endRound;
+            [_displayName, _units] spawn GG_fnc_endRound;
         };
         case 1: {
             ["grenade", _displayName, 0] call GG_fnc_announceGlobal;

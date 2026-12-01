@@ -1,9 +1,10 @@
-// Map param for cup_chernarus_A3; value v > 0 selects row v - 1 of mapData[] (GG\maps\mapDatacup_chernarus_A3.hpp).
+// Map param for cup_chernarus_A3: 0 Random, -1 Voting (default), v > 0 row v - 1 of mapData[] (GG\maps\mapDatacup_chernarus_A3.hpp).
 class Map {
     title = "Map";
-    values[] = {0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45};
+    values[] = {0, -1, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45};
     texts[] = {
         "Random",
+        "Voting",
         "Balota",
         "Berezino",
         "Cernaya Polana",
@@ -50,5 +51,5 @@ class Map {
         "Vybor",
         "Zelenogorsk"
     };
-    default = 0;
+    default = -1;
 };

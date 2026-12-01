@@ -33,10 +33,10 @@ BR_fnc_myTeammates = {
 
 BR_fnc_initMapColors = {
     BR_var_colorAccent = ["accent"] call UI_fnc_color;
-    BR_var_colorTeam = [independent] call UI_fnc_sideColor;
     BR_var_colorDanger = ["error"] call UI_fnc_color;
     BR_var_colorWarning = ["warning"] call UI_fnc_color;
     BR_var_colorHudText = ["hudText"] call UI_fnc_color;
+    BR_var_colorYou = ["you"] call UI_fnc_color;
     BR_var_colorHealth = ["health"] call UI_fnc_color;
     BR_var_colorZoneNext = [1, 1, 1, 0.8];
     BR_var_myTeammates = [];
@@ -173,15 +173,20 @@ BR_fnc_hudBoost = {
     0 max (1 min ((_end - serverTime) / (1 max _duration)))
 };
 
-// a team mate's row: [name, value, health 0..1 (-1: no bar), alpha of the texts, value as a warning]
+// a team row: [name, value, health 0..1 (-1: no bar), alpha of the texts, value as a warning]; the player's own row
+// without a value, a mate's distance only once the match runs and both have left the aircraft
 BR_fnc_hudMateRow = {
     params ["_mate"];
 
     private _name = _mate getVariable ["BR_var_name", name _mate];
 
     switch (true) do {
+        case (_mate == player): {[_name, "", [-1, 1 - damage _mate] select (alive _mate), 1, false]};
         case (!alive _mate): {[_name, "dead", -1, 0.5, false]};
         case (_mate getVariable ["ais_unconscious", false]): {[_name, "down", 1 - damage _mate, 1, true]};
+        case (BR_var_state != "fight" || {(player getVariable ["BR_var_aboard", false]) || {_mate getVariable ["BR_var_aboard", false]}}): {
+            [_name, "", 1 - damage _mate, 1, false]
+        };
         default {[_name, format ["%1 m", round (player distance _mate)], 1 - damage _mate, 1, false]};
     }
 };
@@ -235,7 +240,7 @@ BR_fnc_hudLoop = {
     private _healthControls = [1200, 1201, 1202] apply {_hud displayCtrl _x};
     private _boostControls = [1210, 1211, 1212] apply {_hud displayCtrl _x};
     private _distanceControl = _hud displayCtrl 1220;
-    private _mateControls = [0, 1, 2] apply {
+    private _mateControls = [0, 1, 2, 3] apply {
         private _base = 1400 + 10 * _x;
         [_base, _base + 1, _base + 2, _base + 3] apply {_hud displayCtrl _x}
     };
@@ -317,8 +322,13 @@ BR_fnc_hudLoop = {
             _shown deleteAt "boost";
         };
 
-        // ---- bottom left: the team mates, the first one on top ----
+        // ---- bottom left: the player on top, then the team mates (none without mates) ----
         private _mates = (BR_var_myTeammates - [player]) select [0, 3];
+
+        if (_mates isNotEqualTo []) then {
+            _mates = [player] + _mates;
+        };
+
         private _mateCount = count _mates;
 
         {
@@ -340,7 +350,7 @@ BR_fnc_hudLoop = {
 
                     _name ctrlSetText (" " + _mateName);
                     _value ctrlSetText (_mateValue + " ");
-                    _name ctrlSetTextColor ((BR_var_colorHudText select [0, 3]) + [_alpha]);
+                    _name ctrlSetTextColor ([(BR_var_colorHudText select [0, 3]) + [_alpha], BR_var_colorYou] select (_mate == player));
                     _value ctrlSetTextColor ([(BR_var_colorHudText select [0, 3]) + [_alpha], BR_var_colorWarning] select _valueWarning);
 
                     _bar ctrlShow (_health >= 0);

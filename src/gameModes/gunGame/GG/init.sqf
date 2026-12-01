@@ -1,7 +1,7 @@
 // GunGame start-up (server and client): server init, taking over a unit as player, client setup, disconnects.
 // Also holds the match tuning values (mode, AI amount and ladder are lobby params, GG\params.hpp).
 
-GG_var_maxUnits = 46;               // alive units at most (= player slots)
+GG_var_maxUnits = 50;               // alive units at most (= player slots)
 GG_var_leaderBoardLayer = 1010;     // cut layers of the screen texts (ui\ui.sqf)
 GG_var_nextWeaponsLayer = 1012;
 GG_var_hudInterval = 0.1;
@@ -23,7 +23,11 @@ GG_fnc_initServer = {
 
     call GG_fnc_initTeamsServer;
 
-    GG_var_ended = false;
+    // no fight while the players vote for the map at the start
+    GG_var_ended = GG_var_startMapVote;
+    GG_var_roundWon = false;
+    GG_var_roundEndTime = 0;
+    publicVariable "GG_var_roundEndTime";
     GG_var_playerStats = createHashMap;
     GG_var_mapScaleFactor = call CMN_fnc_mapScaleFactor;
     GG_var_suspendAiLoopScript = scriptNull;
@@ -32,6 +36,7 @@ GG_fnc_initServer = {
     publicVariable "GG_var_mapScaleFactor";
 
     call GG_fnc_initAiPoolServer;
+    call CMN_fnc_initFriendlyFireServer;
     call GG_fnc_refreshLeaderBoardServer;
 
     // true: the unit stays and becomes server AI (GG_fnc_handleDisconnect parks it)
@@ -41,13 +46,19 @@ GG_fnc_initServer = {
 
     GG_var_suspendAiLoopScript = [] spawn GG_fnc_suspendAiLoop;
 
+    if (GG_var_startMapVote) then {
+        [] spawn GG_fnc_runStartMapVote;
+    } else {
+        [] spawn GG_fnc_runTimeLimit;
+    };
+
     call GG_fnc_startModsServer;
 
     GG_var_serverInitDone = true;
     publicVariable "GG_var_serverInitDone";
 };
 
-// lobby params (values[] in GG\params.hpp); the Map param is read in GG_fnc_initialMapIndex / GG_fnc_nextMapIndex
+// lobby params (values[] in GG\params.hpp); the Map param is read in GG\maps\maps.sqf
 GG_fnc_readParamsServer = {
     // teamMode: 0 Free for all, 1 Team GunGame
     GG_var_teamMode = ("teamMode" call BIS_fnc_getParamValue) == 1;
@@ -58,9 +69,6 @@ GG_fnc_readParamsServer = {
 
     // killsPerStage: kills for the next weapon (the grenade stage always needs one)
     GG_var_killsPerStage = "killsPerStage" call BIS_fnc_getParamValue;
-
-    // demotion: 0 Disabled, 1 Enabled - a suicide costs one weapon
-    GG_var_demotion = ("demotion" call BIS_fnc_getParamValue) == 1;
 };
 
 /*
@@ -96,6 +104,7 @@ GG_fnc_startModsServer = {
     KF_var_showFriendlyFire = GG_var_teamMode;
     KF_var_killInfoIncludeTK = !GG_var_teamMode;
     KF_var_killInfoDuration = GG_var_podiumDuration;
+    call CMN_fnc_applyKillCamParam;
     KF_fnc_killCamRoundOver = {GG_var_ended};   // kill cam: none once the round is won
     if (missionNamespace getVariable ["KF_cba_enabled", true]) then {
         call KF_fnc_startKillfeed;
@@ -167,7 +176,7 @@ GG_fnc_initPlayer = {
         [_player] call GG_fnc_setRating;
     };
 
-    if (!GG_var_ended) then {
+    if (!GG_var_roundWon) then {
         call GG_fnc_refreshLeaderBoardServer;
     };
 };
@@ -183,7 +192,8 @@ GG_var_clientServerVars = [
     "GG_var_weaponList",
     "GG_var_teamMode",
     "GG_var_teamLoadouts",
-    "GG_var_ended"
+    "GG_var_ended",
+    "GG_var_roundEndTime"
 ];
 
 // scheduled (initPlayerLocal.sqf): freeze the player until the server has taken the unit over, then set it up
@@ -224,6 +234,7 @@ GG_fnc_setupPlayer = {
     (["GG_rscHud"] call BIS_fnc_rscLayer) cutRsc ["GG_rscHud", "PLAIN", 0, true];
     [player] call GG_fnc_setRating;
 
+    call CMN_fnc_initFriendlyFireClient;
     player addEventHandler ["Killed", {call GG_fnc_killed}];
     player addEventHandler ["Respawn", {_this call GG_fnc_respawn}];
     player addEventHandler ["Take", {_this call GG_fnc_take}];
@@ -258,9 +269,26 @@ GG_fnc_setupPlayer = {
     GG_var_playerSetUp = true;
 };
 
-// scheduled: the respawn screen (once no round end is running), then GPS once the player is in the zone
+// scheduled: the respawn screen (once no map vote or round end is running), then GPS once the player is in the zone
 GG_fnc_startPlayer = {
     sleep 2;
+
+    // the map vote at the start: its dialog without the loading text behind it, also for a player who finished
+    // loading after it began
+    if (GG_var_ended) then {
+        call CMN_fnc_hideCenterText;
+        call CMN_fnc_openVoteDialog;
+
+        // the HUD exists only now: hidden like the rest while the dialog is open
+        if (!isNull (uiNamespace getVariable ["CMN_voteDialog", displayNull])) then {
+            [true] call CMN_fnc_onVoteDialog;
+        };
+        waitUntil {!GG_var_ended};
+
+        // the vote camera showed the world: black again until the spawn
+        cutText ["", "BLACK FADED", 999999, true];
+    };
+
     waitUntil {!GG_var_ended};
     call GG_fnc_openRespawnScreen;
 
@@ -315,7 +343,7 @@ GG_fnc_handleDisconnect = {
             };
         };
 
-        if (!GG_var_ended) then {
+        if (!GG_var_roundWon) then {
             call GG_fnc_refreshLeaderBoardServer;
         };
     };

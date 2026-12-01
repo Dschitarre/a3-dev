@@ -15,27 +15,71 @@ DM_fnc_lerp2D = {
     ]
 };
 
-// shrinks the zone in steps towards random points; the server sees the marker every frame, clients a few times per second
+/*
+    The shrink plan of a round: [[position, size, duration], ...] from the start zone down to DM_var_zoneMinSize. Each
+    step makes the zone DM_var_zoneShrinkKeep of its size around a random new centre that keeps it inside the old zone;
+    it lasts as long as its edge needs at _edgeSpeed (the centre shift plus the shrink of the longer axis), so a unit on
+    the edge can always follow it.
+*/
+DM_fnc_zoneShrinkPlan = {
+    params ["_edgeSpeed"];
+
+    private _dir = markerDir "DM_mrk_playZone";
+    private _rect = markerShape "DM_mrk_playZone" == "RECTANGLE";
+    private _pos = DM_var_zoneStartPos;
+    private _size = DM_var_zoneStartSize;
+    private _plan = [];
+
+    while {(_size select 0) > DM_var_zoneMinSize || {(_size select 1) > DM_var_zoneMinSize}} do {
+        private _newSize = _size apply {DM_var_zoneMinSize max (_x * DM_var_zoneShrinkKeep)};
+        private _room = [(_size select 0) - (_newSize select 0), (_size select 1) - (_newSize select 1)];
+
+        // a random offset within the room the smaller zone has inside the old one, in the zone's own axes
+        private _offset = if (_rect) then {
+            [(random 2 - 1) * (_room select 0), (random 2 - 1) * (_room select 1)]
+        } else {
+            private _r = sqrt random 1;
+            private _angle = random 360;
+            [_r * (sin _angle) * (_room select 0), _r * (cos _angle) * (_room select 1)]
+        };
+        _offset params ["_u", "_v"];
+
+        // marker direction is clockwise from north: the zone's own axes into world axes
+        private _newPos = [
+            (_pos select 0) + _u * cos _dir + _v * sin _dir,
+            (_pos select 1) - _u * sin _dir + _v * cos _dir
+        ];
+        private _edgeWay = (_pos distance2D _newPos) + selectMax _room;
+
+        _plan pushBack [_newPos, _newSize, 1 max (_edgeWay / _edgeSpeed)];
+        _pos = _newPos;
+        _size = _newSize;
+    };
+
+    _plan
+};
+
+// shrinks the zone along its plan, the edge moving steadily; the server sees the marker every frame, clients a few
+// times per second. At the smallest size it stays.
 DM_fnc_zoneShrink = {
-    private _totalDuration = ceil (60 * DM_var_zoneSizeFactor * DM_var_zoneShrinkSpeed);
+    // zoneShrinkSpeed: DM_var_zoneShrinkSpeed 1.3 Slow, 1 Normal, 0.7 Fast
+    private _plan = [DM_var_zoneEdgeSpeed / DM_var_zoneShrinkSpeed] call DM_fnc_zoneShrinkPlan;
+    private _totalDuration = 0;
+
+    {
+        _totalDuration = _totalDuration + (_x select 2);
+    } forEach _plan;
 
     // with a round time limit the HUD timer shows that instead
     if (DM_var_roundTimeLimit == 0) then {
-        DM_var_timerHdl = [_totalDuration] spawn DM_fnc_timer;
+        DM_var_timerHdl = [ceil _totalDuration] spawn DM_fnc_timer;
     };
 
-    private _remainingDuration = _totalDuration;
     private _lastPos = DM_var_zoneStartPos;
     private _lastSize = DM_var_zoneStartSize;
 
-    while {_remainingDuration > 0} do {
-        private _stepDuration = (1 / 48) max (DM_var_zoneShrinkRatio * _remainingDuration);
-        _remainingDuration = _remainingDuration - _stepDuration;
-
-        private _targetArea = ((markerSize "DM_mrk_playZone") apply {_x * DM_var_zoneShrinkRatio}) +
-            [markerDir "DM_mrk_playZone", markerShape "DM_mrk_playZone" == "RECTANGLE"];
-        private _targetPos = ["DM_mrk_playZone", _targetArea] call BIS_fnc_randomPosTrigger;
-        private _targetSize = _lastSize apply {_x * (1 - DM_var_zoneShrinkRatio)};
+    {
+        _x params ["_targetPos", "_targetSize", "_stepDuration"];
 
         private _startTime = time;
         private _nextBroadcast = 0;
@@ -59,7 +103,7 @@ DM_fnc_zoneShrink = {
 
         _lastPos = _targetPos;
         _lastSize = _targetSize;
-    };
+    } forEach _plan;
 };
 
 // damages simulated units outside of the zone while a round is running (DM_var_zoneDamage once per second per unit)

@@ -1,15 +1,36 @@
-// Map setup: choice of the map (param, vote of the last round or random), bases, sectors, airfields and the play
-// zone from the map data (server).
+// Map setup: choice of the map (param, vote or random), bases, sectors, airfields and the play zone from the map data
+// (server).
 
 // ---- map choice ----
 
-// "MapName" param: value 0 = Random, value n = MapData entry n - 1 (texts are the map names with their size class)
+// "MapName" param: value 0 = Random, -1 = Voting, value n = MapData entry n - 1 (texts are the map names with their
+// size class). Voting: the players vote at every start of the mission, before the map is set up.
+
+SC_var_mapSettingVoting = -1;
 
 // param randomMapByPlayers: from these numbers of connected players on, Medium / Large / Huge maps are chosen
 SC_var_mapSizePlayerLimits = [8, 20, 40];
 
 // param randomMapByPlayers: the last N maps are not chosen randomly
 SC_var_recentMapsExcluded = 3;
+
+SC_fnc_mapVoting = {
+    ("MapName" call BIS_fnc_getParamValue) == SC_var_mapSettingVoting
+};
+
+// param values of all maps (MapData entry value - 1)
+SC_fnc_mapValues = {
+    (getArray (missionConfigFile >> "params" >> "MapName" >> "values")) select {_x > 0}
+};
+
+// MapName param text of a param value
+SC_fnc_mapNameOfValue = {
+    params ["_value"];
+
+    private _param = missionConfigFile >> "params" >> "MapName";
+
+    (getArray (_param >> "texts")) select ((getArray (_param >> "values")) find _value)
+};
 
 // size class of a map name: 0 = Small, 1 = Medium (also without a class), 2 = Large, 3 = Huge
 SC_fnc_getMapSizeClass = {
@@ -24,12 +45,7 @@ SC_fnc_getMapSizeClass = {
 // size class that fits the number of connected players (the closest existing class if the world has none of it);
 // with randomMapByPlayers not one of the last SC_var_recentMapsExcluded maps (if possible)
 SC_fnc_getRandomMap = {
-    private _mapNames = getArray (missionConfigFile >> "params" >> "MapName" >> "texts");
-    private _maps = [];
-
-    for "_i" from 1 to ((count _mapNames) - 1) do {
-        _maps pushBack _i;
-    };
+    private _maps = call SC_fnc_mapValues;
 
     // param values: mapSize 0 = Auto, 1 - 4 = Small - Huge; randomMapByPlayers 0 = Disabled, 1 = Enabled
     private _sizeParam = "mapSize" call BIS_fnc_getParamValue;
@@ -42,7 +58,7 @@ SC_fnc_getRandomMap = {
     };
 
     if (_wantedSizeClass != -1) then {
-        private _classDistances = _maps apply {abs (([(_mapNames select _x)] call SC_fnc_getMapSizeClass) - _wantedSizeClass)};
+        private _classDistances = _maps apply {abs (([([_x] call SC_fnc_mapNameOfValue)] call SC_fnc_getMapSizeClass) - _wantedSizeClass)};
         private _minClassDistance = selectMin _classDistances;
 
         _maps = _maps select {(_classDistances select (_maps find _x)) == _minClassDistance};
@@ -59,52 +75,99 @@ SC_fnc_getRandomMap = {
     selectRandom _maps
 };
 
-// server: map voted at the end of a round (param value, 0 = random), used once by the next mission start on this world
-SC_fnc_setVotedMap = {
-    params ["_mapIndex"];
-
-    if (_mapIndex == 0) then {
-        profileNamespace setVariable [("SC_var_votedMap" + worldName), nil];
-    } else {
-        profileNamespace setVariable [("SC_var_votedMap" + worldName), _mapIndex];
-    };
-
-    saveProfileNamespace;
-};
-
-// server: param value of the map to play: the MapName param, else the map voted in the last round, else a random map
+/*
+    Server, scheduled: param value of the map to play: the fixed map, with Voting the vote at the start
+    (SC_fnc_runStartMapVote, before the map is set up); a random map for "Random".
+*/
 SC_fnc_selectMap = {
-    private _mapCount = count (getArray (missionConfigFile >> "params" >> "MapName" >> "texts"));
-    private _votedMapVar = "SC_var_votedMap" + worldName;
-    private _mapIndex = "MapName" call BIS_fnc_getParamValue;
+    private _mapValue = "MapName" call BIS_fnc_getParamValue;
 
-    if (_mapIndex == 0) then {
-        _mapIndex = profileNamespace getVariable [_votedMapVar, 0];
-
-        if (!(_mapIndex isEqualType 0) || {_mapIndex < 1} || {_mapIndex >= _mapCount}) then {
-            _mapIndex = call SC_fnc_getRandomMap;
-        };
+    if (_mapValue == SC_var_mapSettingVoting) then {
+        _mapValue = call SC_fnc_runStartMapVote;
     };
 
-    // a vote only decides the next round; the recent maps are excluded from the random choice
+    if (_mapValue == 0) then {
+        _mapValue = call SC_fnc_getRandomMap;
+    };
+
+    // the recent maps are excluded from the random choice
     private _recentMapsVar = "SC_var_recentMaps" + worldName;
     private _recentMaps = profileNamespace getVariable [_recentMapsVar, []];
 
-    profileNamespace setVariable [_votedMapVar, nil];
-    profileNamespace setVariable [_recentMapsVar, (([_mapIndex] + (_recentMaps - [_mapIndex])) select [0, SC_var_recentMapsExcluded])];
+    profileNamespace setVariable [_recentMapsVar, (([_mapValue] + (_recentMaps - [_mapValue])) select [0, SC_var_recentMapsExcluded])];
     saveProfileNamespace;
 
-    _mapIndex
+    _mapValue
+};
+
+// vote options: [param value, name] of all maps
+SC_fnc_mapVoteOptions = {
+    (call SC_fnc_mapValues) apply {[_x, [_x] call SC_fnc_mapNameOfValue]}
+};
+
+// [position, size] of the play zone of a map (param value): for the vote camera
+SC_fnc_mapPlace = {
+    params ["_mapValue"];
+
+    [((getArray (missionConfigFile >> "MapData")) select (_mapValue - 1)) select 0] call CMN_fnc_mapRowPlace
+};
+
+/*
+    Server, scheduled, before the map is set up (the clients wait on their loading screen, SC_fnc_startMapVoteClient):
+    once a player has joined, the players vote for the map of the round. Returns its param value.
+*/
+SC_fnc_runStartMapVote = {
+    waitUntil {
+        sleep 1;
+        (allPlayers findIf {!(_x isKindOf "HeadlessClient_F")}) != -1
+    };
+
+    sleep 5;
+
+    private _options = call SC_fnc_mapVoteOptions;
+    private _places = _options apply {[_x select 0] call SC_fnc_mapPlace};
+
+    // the whole time: players still loading vote too
+    (_options select (["Map of the round", _options apply {_x select 1}, "voteTime" call BIS_fnc_getParamValue, true, false, _places] call CMN_fnc_runVote)) select 0
+};
+
+/*
+    Client, scheduled, until the server init is done: while the map vote at the start runs, its dialog (with its
+    camera) instead of the loading screen; once the dialog is closed, the loading screen again.
+*/
+SC_fnc_startMapVoteClient = {
+    waitUntil {
+        sleep 0.25;
+        !isNil "SC_var_serverInitDone" || {CMN_var_vote isNotEqualTo []}
+    };
+
+    if (!isNil "SC_var_serverInitDone") exitWith {};
+
+    [SC_var_loadingTextLayer] call UI_fnc_hideTextBlocks;
+    call CMN_fnc_openVoteDialog;
+
+    waitUntil {
+        sleep 0.25;
+        isNull (uiNamespace getVariable ["CMN_voteDialog", displayNull])
+    };
+
+    if (!isNil "SC_var_serverInitDone") exitWith {};
+
+    cutText ["", "BLACK FADED", 99999999];
+    [
+        SC_var_loadingTextLayer,
+        "<t align='center'>Loading, please wait...</t>",
+        [safeZoneX + safeZoneW / 2, safeZoneY + safeZoneH / 2, 0.5, 0.5]
+    ] call UI_fnc_showTextBlocks;
 };
 
 // ---- map setup ----
 
 // server: applies the selected map from MapData: play zone, bases, sectors
 SC_fnc_applyMapServer = {
-    private _mapNames = getArray (missionConfigFile >> "params" >> "MapName" >> "texts");
-    private _mapIndex = call SC_fnc_selectMap;
+    SC_var_mapValue = call SC_fnc_selectMap;
 
-    [_mapNames select _mapIndex, (getArray (missionConfigFile >> "MapData")) select (_mapIndex - 1)] call SC_fnc_applyMapData;
+    [[SC_var_mapValue] call SC_fnc_mapNameOfValue, (getArray (missionConfigFile >> "MapData")) select (SC_var_mapValue - 1)] call SC_fnc_applyMapData;
 };
 
 // Common framework map application. Offensive supplies its generated line through the same data contract.

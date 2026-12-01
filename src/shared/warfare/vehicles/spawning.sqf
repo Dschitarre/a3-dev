@@ -90,6 +90,99 @@ SC_fnc_updateVehicleSpawnDialog = {
     } forEach SC_var_vehicleSpawnRows;
 };
 
+// ---- vehicle kinds (tabs of the vehicle spawn dialog) ----
+
+SC_var_vehicleSpawnKinds = ["Boats", "Cars", "Armor", "Helicopters", "Planes"];
+
+SC_fnc_vehicleSpawnKind = {
+    params ["_type"];
+
+    switch (true) do {
+        case (_type isKindOf "Ship"): {"Boats"};
+        case (_type isKindOf "Plane"): {"Planes"};
+        case (_type isKindOf "Helicopter"): {"Helicopters"};
+        case (_type isKindOf "Tank" || {_type isKindOf "Wheeled_APC_F"}): {"Armor"};
+        default {"Cars"};
+    }
+};
+
+// client: [kind, vehicles] of the kinds this place has (SC_var_vehicleSpawnTabs) on the tabs, the first one shown
+SC_fnc_setupVehicleSpawnTabs = {
+    params ["_dialog", "_vehicles"];
+
+    SC_var_vehicleSpawnTabs = [];
+
+    {
+        private _kind = _x;
+        private _kindVehicles = _vehicles select {([_x select 0] call SC_fnc_vehicleSpawnKind) == _kind};
+
+        if (_kindVehicles isNotEqualTo []) then {
+            SC_var_vehicleSpawnTabs pushBack [_kind, _kindVehicles];
+        };
+    } forEach SC_var_vehicleSpawnKinds;
+
+    for "_i" from 0 to 4 do {
+        private _tab = _dialog displayCtrl (1620 + _i);
+        private _entry = SC_var_vehicleSpawnTabs param [_i, []];
+
+        _tab ctrlShow (_entry isNotEqualTo []);
+
+        if (_entry isNotEqualTo []) then {
+            _tab ctrlSetText (_entry select 0);
+        };
+    };
+
+    [0] call SC_fnc_showVehicleSpawnTab;
+};
+
+// client: the table with the vehicles of tab _index, the tab in the accent color
+SC_fnc_showVehicleSpawnTab = {
+    params ["_index"];
+
+    private _dialog = uiNamespace getVariable ["SC_var_vehicleSpawnDialog", displayNull];
+
+    if (isNull _dialog || {_index >= count SC_var_vehicleSpawnTabs}) exitWith {};
+
+    for "_i" from 0 to 4 do {
+        (_dialog displayCtrl (1620 + _i)) ctrlSetBackgroundColor ([[0, 0, 0, 0.4], ["accent"] call UI_fnc_color] select (_i == _index));
+    };
+
+    SC_var_currentSpawnVehicles = (SC_var_vehicleSpawnTabs select _index) select 1;
+    SC_var_vehicleSpawnRows = [];
+
+    private _controlsTable = _dialog displayCtrl 1500;
+    ctClear _controlsTable;
+    (ctAddHeader _controlsTable) params ["", "_header"];
+    _header params ["", "_ctrlHeaderColumn1", "_ctrlHeaderColumn2", "_ctrlHeaderColumn3"];
+
+    [_header] call SC_fnc_styleTableHeader;
+    _ctrlHeaderColumn1 ctrlSetText "Picture";
+    _ctrlHeaderColumn2 ctrlSetText "Name";
+    _ctrlHeaderColumn3 ctrlSetText "Rank";
+
+    // [picture control, picture] of the rows
+    private _pictures = [];
+
+    {
+        _x params ["_type", "_rank"];
+
+        (ctAddRow _controlsTable) params ["", "_row"];
+        _row params ["", "_ctrlColumn1", "_ctrlColumn2", "_ctrlColumn3"];
+
+        SC_var_vehicleSpawnRows pushBack [_row, _type, _rank];
+        _pictures pushBack [_ctrlColumn1, [_type] call SC_fnc_getPicture];
+        _ctrlColumn2 ctrlSetText ([_type] call SC_fnc_getDisplayName);
+        _ctrlColumn3 ctrlSetText (str _rank);
+    } forEach SC_var_currentSpawnVehicles;
+
+    // the pictures sized by their opaque area, once all rows exist (in case adding a row lays out the others again)
+    {
+        _x call UI_fnc_setVehiclePicture;
+    } forEach _pictures;
+
+    [_dialog] call SC_fnc_updateVehicleSpawnDialog;
+};
+
 SC_fnc_setupVehicleSpawnDialog = {
     createDialog "vehicleSpawnDialog";
 
@@ -102,9 +195,8 @@ SC_fnc_setupVehicleSpawnDialog = {
         SC_var_currentAtHarbor = _atHarbor;
         SC_var_vehicleSpawnRows = [];
 
-        // the list of this place: boats first and then everything else at a harbour, no boats elsewhere
-        private _boats = SC_var_allVehicles select {(_x select 0) isKindOf "Ship"};
-        SC_var_currentSpawnVehicles = ([[], _boats] select _atHarbor) + (SC_var_allVehicles - _boats);
+        // the list of this place: boats only at a harbour
+        private _vehicles = SC_var_allVehicles select {_atHarbor || {!((_x select 0) isKindOf "Ship")}};
 
         private _equipmentDialog = uiNamespace getVariable "SC_var_vehicleSpawnDialog";
 
@@ -125,41 +217,8 @@ SC_fnc_setupVehicleSpawnDialog = {
 
         }];
 
-        _controlsTable = _equipmentDialog displayCtrl 1500;
-        ctClear _controlsTable;
-        (ctAddHeader _controlsTable) params ["", "_header"];
-
-        _header params ["",
-
-        "_ctrlHeaderColumn1", "_ctrlHeaderColumn2", "_ctrlHeaderColumn3"
-        ];
-
-        [_header] call SC_fnc_styleTableHeader;
-        _ctrlHeaderColumn1 ctrlSetText "Picture";
-        _ctrlHeaderColumn2 ctrlSetText "Name";
-        _ctrlHeaderColumn3 ctrlSetText "Rank";
-
-        // [picture control, picture] of the rows
-        private _pictures = [];
-
-        {
-            _x params ["_type", "_rank"];
-
-            if (isNull _controlsTable) exitWith {};
-
-            (ctAddRow _controlsTable) params ["", "_row"];
-            _row params ["", "_ctrlColumn1", "_ctrlColumn2", "_ctrlColumn3"];
-
-            SC_var_vehicleSpawnRows pushBack [_row, _type, _rank];
-            _pictures pushBack [_ctrlColumn1, [_type] call SC_fnc_getPicture];
-            _ctrlColumn2 ctrlSetText ([_type] call SC_fnc_getDisplayName);
-            _ctrlColumn3 ctrlSetText (str _rank);
-        } forEach SC_var_currentSpawnVehicles;
-
-        // the pictures sized by their opaque area, once all rows exist (in case adding a row lays out the others again)
-        {
-            _x call UI_fnc_setVehiclePicture;
-        } forEach _pictures;
+        // one tab per vehicle kind of this place (boats first)
+        [_equipmentDialog, _vehicles] call SC_fnc_setupVehicleSpawnTabs;
 
         // status line (cooldown), vehicle line and row states, updated while the dialog is open
         _equipmentDialog spawn {

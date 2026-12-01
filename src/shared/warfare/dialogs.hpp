@@ -503,8 +503,24 @@ class statisticsDialog {
 
 // ---- vehicle spawn (base, sectors, airfields) ----
 
-// status line, the vehicle line (the side's vehicles and their limit), the table (remaining height) and the Spawn
-// button row below the body
+// status line, the vehicle line (the side's vehicles and their limit), the tabs of the vehicle kinds, the table
+// (remaining height) and the Spawn button row below the body
+
+// tab PINDEX (idc 1620 + PINDEX) of the vehicle kinds; text, visibility and the chosen one set by
+// SC_fnc_setupVehicleSpawnTabs (up to 5 kinds)
+#define SC_VEHICLE_TAB_W ((23 - 4 * UI_GAP) / 5)
+
+#define SC_VEHICLE_TAB(PINDEX) \
+    class SC_VehicleTab##PINDEX: SC_SettingsTab { \
+        idc = 162##PINDEX; \
+        text = ""; \
+        onButtonClick = SC_QUOTE([PINDEX] call SC_fnc_showVehicleSpawnTab); \
+        x = UI_X(8.5 + PINDEX * (SC_VEHICLE_TAB_W + UI_GAP)); \
+        y = UI_Y(SC_TALL_DIALOG_TOP + 2.2); \
+        w = UI_W(SC_VEHICLE_TAB_W); \
+        h = UI_H(UI_ROW); \
+    };
+
 class vehicleSpawnDialog {
     idd = 3001;
     onLoad = "uiNamespace setVariable [""SC_var_vehicleSpawnDialog"", _this select 0];";
@@ -531,12 +547,17 @@ class vehicleSpawnDialog {
             y = UI_Y(SC_TALL_DIALOG_TOP + UI_ROW);
             w = UI_W(23);
         };
+        SC_VEHICLE_TAB(0)
+        SC_VEHICLE_TAB(1)
+        SC_VEHICLE_TAB(2)
+        SC_VEHICLE_TAB(3)
+        SC_VEHICLE_TAB(4)
         class SC_Table: SC_ControlsTable {
             idc = 1500;
             x = UI_X(8.5);
-            y = UI_Y(SC_TALL_DIALOG_TOP + 2.5);
+            y = UI_Y(SC_TALL_DIALOG_TOP + 3.5);
             w = UI_W(23);
-            h = UI_H(SC_TALL_DIALOG_CONTENT_H - UI_ROW - UI_GAP - 2.5);
+            h = UI_H(SC_TALL_DIALOG_CONTENT_H - UI_ROW - UI_GAP - 3.5);
 
             class RowTemplate {
                 SC_TABLE_COLUMN(RowBackground, "SC_TableButton", 0, 23, SC_ROW_H)
@@ -561,7 +582,7 @@ class vehicleSpawnDialog {
     };
 };
 
-// ---- round end: overlay over the circling round end camera (result, MVPs, leaderboard, vote for the next map) ----
+// ---- round end: overlay over the circling round end camera (result, MVPs, leaderboard, countdown) ----
 
 // panel with a title bar on top: class prefix, x, y (of the title), width and body height in cells, title
 #define SC_OVERLAY_PANEL(PNAME, PX, PY, PW, PBODY, PTITLE) \
@@ -587,7 +608,7 @@ class roundEndDialog {
     class ControlsBackground {
         SC_OVERLAY_PANEL(SC_Result, 5, 0.5, 30, 6.8, "Round Over")
         SC_OVERLAY_PANEL(SC_Stats, 0.5, 8.7, 17, 13.8, "Leaderboard")
-        SC_OVERLAY_PANEL(SC_Vote, 26.5, 8.7, 13, 13.8, "Vote for the Next Map")
+        SC_OVERLAY_PANEL(SC_Next, 26.5, 8.7, 13, 1.4, "Next Round")
     };
 
     class Controls {
@@ -608,7 +629,7 @@ class roundEndDialog {
             h = UI_H(1);
         };
         // the killfeed's kill info: longest kills (one line each) and most kills in a row, inside the result panel (its
-        // body reaches down to 8.3; the leaderboard and the vote start below it)
+        // body reaches down to 8.3; the leaderboard and the countdown start below it)
         class SC_KillInfo: UI_StructuredText {
             idc = 1103;
             size = UI_TEXT_SMALL;
@@ -626,18 +647,10 @@ class roundEndDialog {
             w = UI_W(16);
             h = UI_H(12.8);
         };
-        class SC_Votes: UI_List {
-            idc = 1501;
-            onLBSelChanged = "_this call SC_fnc_onMapVoteSelected";
-            x = UI_X(27);
-            y = UI_Y(10.2);
-            w = UI_W(12);
-            h = UI_H(11.6);
-        };
-        class SC_VoteStatus: UI_Text {
+        class SC_NextStatus: UI_Text {
             idc = 1104;
             x = UI_X(27);
-            y = UI_Y(21.9);
+            y = UI_Y(9.9);
             w = UI_W(12);
         };
     };

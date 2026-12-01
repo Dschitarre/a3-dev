@@ -165,11 +165,13 @@ BR_fnc_zoneLoop = {
             ["brZone", [format ["Zone %1 marked on the map", _phase - 1]]] call BR_fnc_notifyAll;
         };
 
-        if (BR_var_airdropsEnabled && {[_phase, count BR_var_zonePhases] call BR_fnc_isAirdropPhase}) then {
-            [] spawn BR_fnc_airdrop;
+        if (BR_var_airdropAmount > 0 && {[_phase, count BR_var_zonePhases] call BR_fnc_isAirdropPhase}) then {
+            for "_i" from 1 to ([1, 2] select (BR_var_airdropAmount == 3)) do {
+                [] spawn BR_fnc_airdrop;
+            };
         };
 
-        if (BR_var_bombingEnabled) then {
+        if (BR_var_bombingFactor > 0) then {
             [_phase, _center, _radius, _nextCenter, _nextRadius] spawn BR_fnc_bombingPhase;
         };
 

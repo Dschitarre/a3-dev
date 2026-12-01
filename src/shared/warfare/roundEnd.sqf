@@ -1,9 +1,9 @@
-// Round end: per-round player statistics, the end screen (camera circling the play area with an overlay: winner,
-// duration, MVPs, leaderboard) and the vote for the next map (server collects and decides, client shows the screen).
+// Round end: per-round player statistics and the end screen (camera circling the play area with an overlay: winner,
+// duration, MVPs, leaderboard, countdown to the next round). The mission then ends and the server starts it again (with
+// the map setting Voting the players vote at its start, SC\mapSetup.sqf).
 
-// seconds of the map vote, and how long its result is shown before the mission ends
-SC_var_mapVoteDuration = 30;
-SC_var_mapVoteResultTime = 5;
+// seconds of the end screen before the mission ends
+SC_var_roundEndScreenDuration = 35;
 
 // seconds the end screen camera needs for one circle around the play area
 SC_var_roundEndCameraLapTime = 120;
@@ -82,7 +82,7 @@ SC_fnc_endMissionLocal = {
     [_end, (!hasInterface) || {(side group player) == _winner}, false] call BIS_fnc_endMission;
 };
 
-// server (game mode loop): end screen with the round statistics and the map vote on every client, then the mission end
+// server (game mode loop): end screen with the round statistics on every client, then the mission end
 SC_fnc_endRound = {
     params ["_winner"];
 
@@ -93,18 +93,6 @@ SC_fnc_endRound = {
 
     private _rows = [(values SC_var_roundStats), [], {_x select 6}, "DESCEND"] call BIS_fnc_sortBy;
 
-    // vote options: [MapName param value, name], value 0 is "Random"
-    private _options = [];
-
-    {
-        _options pushBack [_forEachIndex, _x];
-    } forEach (getArray (missionConfigFile >> "params" >> "MapName" >> "texts"));
-
-    SC_var_mapVotes = createHashMap;
-    SC_var_mapVoteCounts = _options apply {0};
-    publicVariable "SC_var_mapVoteCounts";
-    SC_var_mapVoteOpen = true;
-
     // the killfeed's kill info (longest kills, most kills in a row) on the end screen instead of over it
     private _killInfo = if (isNil "KF_fnc_formatKillInfo") then {""} else {call KF_fnc_formatKillInfo};
 
@@ -113,62 +101,14 @@ SC_fnc_endRound = {
         (time - SC_var_roundStartTime),
         _rows,
         ([_rows] call SC_fnc_getRoundMvps),
-        _options,
-        SC_var_mapVoteDuration,
+        SC_var_roundEndScreenDuration,
         _killInfo
     ] remoteExecCall ["SC_fnc_showRoundEnd", 0];
 
-    sleep SC_var_mapVoteDuration;
-    SC_var_mapVoteOpen = false;
-
-    private _nextMap = call SC_fnc_getMapVoteResult;
-    [_nextMap] call SC_fnc_setVotedMap;
-    [((_options select _nextMap) select 1)] remoteExecCall ["SC_fnc_showMapVoteResult", 0];
     call SC_fnc_saveProgressNow;
 
-    sleep SC_var_mapVoteResultTime;
+    sleep SC_var_roundEndScreenDuration;
     [("end_" + (str _winner)), _winner] remoteExecCall ["SC_fnc_endMissionLocal", 0];
-};
-
-// ---- map vote ----
-
-// server: the vote of a player (option index, see SC_fnc_endRound); votes can be changed until the vote ends
-SC_fnc_castMapVote = {
-    params [["_uid", "", [""]], ["_option", -1, [0]]];
-
-    if (
-        !(missionNamespace getVariable ["SC_var_mapVoteOpen", false]) ||
-        {(_option < 0) || {_option >= (count SC_var_mapVoteCounts)}} ||
-        {!([_uid] call SC_fnc_isRequestFromUid)}
-    ) exitWith {};
-
-    SC_var_mapVotes set [_uid, (floor _option)];
-
-    private _counts = SC_var_mapVoteCounts apply {0};
-
-    {
-        _counts set [_x, (_counts select _x) + 1];
-    } forEach (values SC_var_mapVotes);
-
-    SC_var_mapVoteCounts = _counts;
-    publicVariable "SC_var_mapVoteCounts";
-};
-
-// server: option with the most votes (a tie is decided randomly), 0 ("Random") without votes
-SC_fnc_getMapVoteResult = {
-    private _maxVotes = selectMax SC_var_mapVoteCounts;
-
-    if (_maxVotes == 0) exitWith {0};
-
-    private _bestOptions = [];
-
-    {
-        if (_x == _maxVotes) then {
-            _bestOptions pushBack _forEachIndex;
-        };
-    } forEach SC_var_mapVoteCounts;
-
-    selectRandom _bestOptions
 };
 
 // ---- end screen (client) ----
@@ -179,18 +119,12 @@ SC_fnc_showRoundEnd = {
     if !hasInterface exitWith {};
 
     _this spawn {
-        params ["_winner", "_duration", "_rows", "_mvps", "_options", "_voteDuration", ["_killInfo", ""]];
+        params ["_winner", "_duration", "_rows", "_mvps", "_screenDuration", ["_killInfo", ""]];
 
         disableSerialization;
 
         SC_var_roundEnded = true;
-        SC_var_mapVoteOptions = _options;
-        SC_var_mapVoteEndTime = time + _voteDuration;
-        SC_var_nextMapName = "";
-
-        if (isNil "SC_var_mapVoteCounts") then {
-            SC_var_mapVoteCounts = [];
-        };
+        SC_var_roundEndScreenEndTime = time + _screenDuration;
 
         setPlayerRespawnTime 1e6;
 
@@ -224,7 +158,7 @@ SC_fnc_showRoundEnd = {
         cutText ["", "PLAIN", 0];
         1 fadeSound 1;
 
-        [_winner, _duration, _rows, _mvps, _options, _killInfo] call SC_fnc_openRoundEndDialog;
+        [_winner, _duration, _rows, _mvps, _killInfo] call SC_fnc_openRoundEndDialog;
     };
 };
 
@@ -258,9 +192,9 @@ SC_fnc_updateRoundEndCamera = {
     _camera camCommit 0;
 };
 
-// client: overlay with the round result, MVPs, leaderboard and the map vote
+// client: overlay with the round result, MVPs, leaderboard and the countdown to the next round
 SC_fnc_openRoundEndDialog = {
-    params ["_winner", "_duration", "_rows", "_mvps", "_options", ["_killInfo", ""]];
+    params ["_winner", "_duration", "_rows", "_mvps", ["_killInfo", ""]];
 
     disableSerialization;
 
@@ -305,16 +239,10 @@ SC_fnc_openRoundEndDialog = {
         _statsList lnbAddRow ["No statistics", "", "", "", "", ""];
     };
 
-    private _voteList = _display displayCtrl 1501;
-
-    {
-        _voteList lbSetValue [(_voteList lbAdd (_x select 1)), _forEachIndex];
-    } forEach _options;
-
     [] spawn SC_fnc_roundEndDialogLoop;
 };
 
-// client: vote counts and countdown / result of the open end screen
+// client: the countdown of the open end screen
 SC_fnc_roundEndDialogLoop = {
     disableSerialization;
 
@@ -322,36 +250,11 @@ SC_fnc_roundEndDialogLoop = {
         private _display = uiNamespace getVariable ["SC_var_roundEndDialog", displayNull];
 
         if !(isNull _display) then {
-            private _voteList = _display displayCtrl 1501;
-
-            {
-                _voteList lbSetText [_forEachIndex, format ["%1 (%2)", (_x select 1), (SC_var_mapVoteCounts param [_forEachIndex, 0])]];
-            } forEach SC_var_mapVoteOptions;
-
-            (_display displayCtrl 1104) ctrlSetText (if (SC_var_nextMapName == "") then {
-                format ["Vote ends in %1 s", (0 max (ceil (SC_var_mapVoteEndTime - time)))]
-            } else {
-                "Next map: " + SC_var_nextMapName
-            });
+            (_display displayCtrl 1104) ctrlSetText format ["Next round in %1 s", 0 max (ceil (SC_var_roundEndScreenEndTime - time))];
         };
 
         sleep 0.5;
 
         (isNull _display)
     };
-};
-
-// client: list selection of the map vote
-SC_fnc_onMapVoteSelected = {
-    params ["_voteList", "_index"];
-
-    if (_index < 0) exitWith {};
-
-    [(getPlayerUID player), (_voteList lbValue _index)] remoteExecCall ["SC_fnc_castMapVote", 2];
-};
-
-SC_fnc_showMapVoteResult = {
-    params ["_mapName"];
-
-    SC_var_nextMapName = _mapName;
 };

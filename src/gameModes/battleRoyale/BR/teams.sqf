@@ -88,10 +88,31 @@ BR_fnc_cleanUpGroups = {
 
 // ---- teams (server and client) ----
 
+// friendly fire check (common\units.sqf): the team id, a unit without a team is its own team
+CMN_fnc_teamOf = {
+    params ["_unit"];
+
+    private _teamId = _unit getVariable ["BR_var_teamId", -1];
+
+    [_unit, _teamId] select (_teamId >= 0)
+};
+
 BR_fnc_isTeammate = {
     params ["_unitA", "_unitB"];
 
     (_unitA getVariable ["BR_var_teamId", -1]) == (_unitB getVariable ["BR_var_teamId", -2])
+};
+
+// the units of _unit's squad (living and dead), only _unit itself without a squad: the groups of the 3D icons and map
+// markers mods
+BR_fnc_squadUnits = {
+    params ["_unit"];
+
+    private _teamId = _unit getVariable ["BR_var_teamId", -1];
+
+    if (_teamId < 0) exitWith {[_unit]};
+
+    (missionNamespace getVariable ["BR_var_rosterUnits", []]) select {!isNull _x && {(_x getVariable ["BR_var_teamId", -2]) == _teamId}}
 };
 
 // the team's units of the roster (warmup: the planned roster, afterwards: the combatants, dead ones included; on the

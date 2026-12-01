@@ -1,27 +1,35 @@
-// Team Deathmatch maps (server): map rotation, map vote choices and setup from mapData[] (TDM\maps\mapData<map>.hpp),
-// cleanup between rounds. Row format of mapData[]: [coverMapPos, coverMapDir, coverMapSize, playZonePos, playZoneSize,
-// playZoneDir, playZoneShape, respawnWestPos, respawnEastPos, westHQPos, eastHQPos, sizeCategory]; sizeCategory
-// (mapSize param): 0 small (< 60000 m2), 1 medium (< 110000 m2), 2 large.
+// Team Deathmatch maps (server): map choice (fixed, random, alternating or voted), map vote, setup from mapData[]
+// (TDM\maps\mapData<map>.hpp), cleanup between rounds. Row format of mapData[]: [coverMapPos, coverMapDir, coverMapSize,
+// playZonePos, playZoneSize, playZoneDir, playZoneShape, respawnWestPos, respawnEastPos, westHQPos, eastHQPos,
+// sizeCategory]; sizeCategory (mapSize param): 0 small (< 60000 m2), 1 medium (< 110000 m2), 2 large.
 
-DM_var_zoneShrinkRatio = 0.7;       // each shrink step keeps 30 % of the remaining zone size
+DM_var_zoneShrinkKeep = 0.6;        // each shrink step makes the zone this share of its size ...
+DM_var_zoneMinSize = 15;            // ... down to these semi-axes (m); there it stays until the round ends
+DM_var_zoneEdgeSpeed = 2.5;         // m/s the zone's edge moves at most (Normal): a player jogging with his weapon keeps up
 DM_var_zoneBroadcastInterval = 0.25;
 DM_var_playZonePollInterval = 0.25; // scan for units outside the zone (all units)
 DM_var_mapSizeIndex = 11;           // position of the size category in a mapData[] row
 DM_var_mapSizePlayerLimits = [4, 9];    // mapSize Auto: up to 4 players small zones, up to 9 medium, more large
-DM_var_mapVoteOptions = 3;
 
-// MapName param: 0 Alternating Maps, 1 One random map, 2.. row (value - 2) of mapData[]
+// ---- map choice ----
+// MapName param: 0 Alternating Maps, 1 One random map, -1 Voting, v >= 2 row v - 2 of mapData[]. Voting: the players
+// vote for the map of the match during the warmup of every match.
+
+DM_var_mapSettingVoting = -1;
+
+// map of the warmup and the match; DM_var_warmupMapVote: the players vote for the map of the match during the warmup
 DM_fnc_initMapsServer = {
     private _mapSetting = "MapName" call BIS_fnc_getParamValue;
 
     DM_var_alternatingMaps = _mapSetting == 0;
     DM_var_randomMapRotation = [];
+    DM_var_warmupMapVote = _mapSetting == DM_var_mapSettingVoting;
 
-    if (!DM_var_alternatingMaps) exitWith {
-        [[_mapSetting - 2, selectRandom (call DM_fnc_mapsOfWantedSize)] select (_mapSetting == 1), false] call DM_fnc_applyMap;
+    if (DM_var_alternatingMaps) exitWith {
+        [] call DM_fnc_buildMapRotation;
     };
 
-    [] call DM_fnc_buildMapRotation;
+    [[_mapSetting - 2, selectRandom (call DM_fnc_mapsOfWantedSize)] select (_mapSetting < 2), false] call DM_fnc_applyMap;
 };
 
 // maps of the size the mapSize param asks for (Auto: by the players connected now)
@@ -30,58 +38,68 @@ DM_fnc_mapsOfWantedSize = {
 };
 
 /*
-    Alternating Maps: random maps of the wanted size, _firstMap (e.g. the voted one, -1: none) first. Every map is
-    played twice (once per side), so about half of the possible rounds need a map each.
+    Alternating Maps: random maps of the wanted size. Every map is played twice (once per side), so about half of the
+    possible rounds need a map each.
 */
 DM_fnc_buildMapRotation = {
-    params [["_firstMap", -1]];
-
-    private _remainingMaps = (call DM_fnc_mapsOfWantedSize) - [_firstMap];
+    private _remainingMaps = call DM_fnc_mapsOfWantedSize;
     private _rotationLength = 1 max floor ((DM_var_minPointsToWin + 1) / 2);
 
-    DM_var_randomMapRotation = [_firstMap] select {_x != -1};
+    DM_var_randomMapRotation = [];
 
     while {count DM_var_randomMapRotation < _rotationLength && {_remainingMaps isNotEqualTo []}} do {
         DM_var_randomMapRotation pushBack (_remainingMaps deleteAt floor random count _remainingMaps);
     };
 };
 
-// warmup map vote: up to DM_var_mapVoteOptions random maps of the wanted size; [] when the map is fixed or there is no choice
+// the maps of the warmup vote: all maps, [] when there is no choice
 DM_fnc_mapVoteChoices = {
-    if (("MapName" call BIS_fnc_getParamValue) > 1) exitWith {[]};
+    private _choices = [];
 
-    private _choices = (call DM_fnc_mapsOfWantedSize) call BIS_fnc_arrayShuffle;
-    _choices resize (DM_var_mapVoteOptions min count _choices);
+    for "_i" from 0 to (count (getArray (missionConfigFile >> "mapData")) - 1) do {
+        _choices pushBack _i;
+    };
 
     [[], _choices] select (count _choices > 1)
 };
 
-// MapName param texts: value v >= 2 is row v - 2 of mapData[]
+// [position, size] of the play zones of map rows, for the vote camera
+DM_fnc_mapPlaces = {
+    params ["_mapIndices"];
+
+    private _mapData = getArray (missionConfigFile >> "mapData");
+
+    _mapIndices apply {[_mapData select _x] call CMN_fnc_mapRowPlace}
+};
+
+// MapName param text of row _mapIndex of mapData[]
 DM_fnc_mapName = {
     params ["_mapIndex"];
 
-    (getArray (missionConfigFile >> "Params" >> "MapName" >> "texts")) select (_mapIndex + 2)
+    private _param = missionConfigFile >> "Params" >> "MapName";
+
+    (getArray (_param >> "texts")) select ((getArray (_param >> "values")) find (_mapIndex + 2))
 };
 
 /*
-    End of the warmup: the map of the match (One random map) or the rotation (Alternating Maps) for the players now
-    connected, with the voted map (-1: no vote) as the map of the match or the first one of the rotation.
+    End of the warmup: the rotation (Alternating Maps) or the map of the match (One random map, the warmup vote) for
+    the players now connected; _votedMap: the map the warmup vote chose, -1 without a vote.
 */
 DM_fnc_applyWarmupMapChoice = {
     params ["_votedMap"];
 
     if (DM_var_alternatingMaps) exitWith {
-        [_votedMap] call DM_fnc_buildMapRotation;
+        call DM_fnc_buildMapRotation;
     };
 
-    if (("MapName" call BIS_fnc_getParamValue) != 1) exitWith {};
-
-    // no vote (a single map of the wanted size): that map
-    if (_votedMap == -1) then {
-        _votedMap = selectRandom (call DM_fnc_mapsOfWantedSize);
+    if (_votedMap != -1) exitWith {
+        [_votedMap, false] call DM_fnc_applyMap;
     };
 
-    [_votedMap, false] call DM_fnc_applyMap;
+    // One random map, or a warmup vote without a choice (a single map of the wanted size)
+    if (("MapName" call BIS_fnc_getParamValue) == 1 || {DM_var_warmupMapVote}) then {
+        [selectRandom (call DM_fnc_mapsOfWantedSize), false] call DM_fnc_applyMap;
+    };
 };
 
 DM_fnc_applyMap = {
@@ -109,13 +127,6 @@ DM_fnc_applyMap = {
     DM_var_zoneStartPos = _playZonePos;
     DM_var_maxZoneSize = _maxZoneSize;
     DM_var_zoneSize = _zoneArea;
-
-    // shrink duration factor, tuned by hand (ellipses take pi times longer)
-    DM_var_zoneSizeFactor = ((_playZoneSize select 0) * (_playZoneSize select 1) / 4560) ^ 0.05;
-
-    if (_playZoneShape == "ELLIPSE") then {
-        DM_var_zoneSizeFactor = DM_var_zoneSizeFactor * pi;
-    };
 
     publicVariable "DM_var_maxZoneSize";
 

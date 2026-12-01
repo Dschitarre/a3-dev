@@ -41,10 +41,14 @@ CMN_fnc_escapeText = {
 };
 
 // scheduled: black screen with "Loading" as soon as the main display exists
+// (no text while a vote dialog is open: common\vote.sqf)
 CMN_fnc_showLoadingScreen = {
     waitUntil {!isNull (findDisplay 46)};
     cutText ["", "BLACK FADED", 999999, true];
-    ["Loading, please wait..."] call CMN_fnc_showCenterText;
+
+    if (isNull (uiNamespace getVariable ["CMN_voteDialog", displayNull])) then {
+        ["Loading, please wait..."] call CMN_fnc_showCenterText;
+    };
 };
 
 // CMN_var_isLoading (public unit variable) is true while the player's client preloads the scene

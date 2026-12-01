@@ -14,6 +14,15 @@
 
 #define CMN_PARAM_THIRD_PERSON class thirdPerson { title = "Third Person"; values[] = {0, 1}; texts[] = {"Disabled", "Enabled"}; default = 1; };
 
+// read by CMN_fnc_isBlockedFriendlyFire (common\units.sqf): 0 no damage from team mates
+#define CMN_PARAM_FRIENDLY_FIRE class friendlyFire { title = "Friendly Fire"; values[] = {0, 1}; texts[] = {"Disabled", "Enabled"}; default = 1; };
+
+// seconds of a map vote (common\vote.sqf callers)
+#define CMN_PARAM_VOTE_TIME class voteTime { title = "Map vote time"; values[] = {15, 30, 45, 60, 90}; texts[] = {"15 seconds", "30 seconds", "45 seconds", "60 seconds", "90 seconds"}; default = 30; };
+
+// read by CMN_fnc_applyKillCamParam (common\world.sqf): 0 no kill cam, else the seconds it stays on the killer
+#define CMN_PARAM_KILL_CAM class killCam { title = "Kill Cam"; values[] = {0, 3, 5, 8}; texts[] = {"Disabled", "3 seconds", "5 seconds", "8 seconds"}; default = 5; };
+
 // read by CMN_fnc_mapsOfWantedSize (common\world.sqf): random maps and map vote candidates of this size
 #define CMN_PARAM_MAP_SIZE class mapSize { title = "Map size"; values[] = {0, 1, 2, 3}; texts[] = {"Auto (by player count)", "Small", "Medium", "Large"}; default = 0; };
 
