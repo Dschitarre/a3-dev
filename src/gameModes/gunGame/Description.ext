@@ -45,9 +45,14 @@ respawn = 3;
 respawnDelay = 4;
 respawnDialog = 0;
 respawnOnStart = 0;
-// only the counter: free for all makes every player a renegade, for whom the engine finds no respawn marker and uses the
-// templates of respawn type Bird (the EG spectator)
-respawnTemplates[] = {"Counter"};
+// a template without scripts: free for all makes every player a renegade, for whom the engine finds no respawn marker
+// and uses the templates of respawn type Bird (the EG spectator); GG_fnc_openRespawnScreen shows the respawn itself
+class CfgRespawnTemplates {
+    class GG_silent {
+        displayName = "No respawn screen";
+    };
+};
+respawnTemplates[] = {"GG_silent"};
 respawnButton = 0;
 ReviveMode = 0;
 disabledAI = 0;
