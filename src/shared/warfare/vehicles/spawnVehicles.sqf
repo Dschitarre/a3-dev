@@ -33,8 +33,7 @@ SC_var_spawnVehicleMinUp = 0.7;             // z of vectorUp: a spawn vehicle ti
 SC_var_spawnVehicleSettleTime = 3;          // s the conditions must hold before it becomes a respawn position
 SC_var_spawnVehicleHitCooldown = 30;        // s after a hit in which it is no respawn position
 SC_var_spawnVehicleAbandonTime = 300;       // s an empty one may be stuck / outside the play zone until it is replaced
-SC_var_spawnVehicleSpawnDistance = [25, 100];   // m from the base's vehicle spawn point (keeps that point free; the
-                                                // point itself only when the base has no other room)
+SC_var_spawnVehicleSpawnDistance = [25, 100];   // m from the base's vehicle spawn point (keeps that point free)
 SC_var_spawnVehicleExtraCenters = 4;        // random base points searched after the spawn point and the base centre
 
 // ---- interface (server and clients) ----
@@ -194,15 +193,6 @@ SC_fnc_createSpawnVehicle = {
             _pos = _candidate;
         };
     } forEach _centers;
-
-    // no room anywhere else in the base (e.g. dense jungle): at the vehicle spawn point itself
-    if ((_pos isEqualTo []) && {!(isNull _vehicleSpawn)}) then {
-        private _candidate = (getPosATL _vehicleSpawn) findEmptyPosition [0, (SC_var_spawnVehicleSpawnDistance select 0), _type];
-
-        if ((_candidate isNotEqualTo []) && {_candidate inArea _baseMarker}) then {
-            _pos = _candidate;
-        };
-    };
 
     if (_pos isEqualTo []) exitWith {objNull};
 
