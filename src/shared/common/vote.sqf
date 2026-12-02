@@ -229,14 +229,36 @@ CMN_fnc_voteDialogShown = {
 };
 
 // "KeyDown" of the dialog: Escape closes a vote the player opened himself (CMN_var_vote select 5); during one that
-// opened by itself it opens the game's pause menu over the dialog
+// opened by itself it opens the game's pause menu over the dialog. The engine leaves the mission only when the pause
+// menu closes with its Abort button (exit code 104) over the mission display (46): over the dialog that is passed on
+// there (CMN_fnc_abortMission).
 CMN_fnc_voteDialogKeyDown = {
     params ["_display", "_key"];
 
     if (_key != 1 || {CMN_var_vote param [5, true]}) exitWith {false};
 
-    _display createDisplay (["RscDisplayInterrupt", "RscDisplayMPInterrupt"] select isMultiplayer);
+    private _pauseMenu = _display createDisplay (["RscDisplayInterrupt", "RscDisplayMPInterrupt"] select isMultiplayer);
+
+    _pauseMenu displayAddEventHandler ["Unload", {
+        params ["", "_exitCode"];
+
+        if (_exitCode == 104) then {
+            [] spawn CMN_fnc_abortMission;
+        };
+    }];
+
     true
+};
+
+// scheduled: leaves the mission as the pause menu's Abort does, from under the vote dialog: the dialog closes, then a
+// pause menu over the mission display closes with the Abort exit code
+CMN_fnc_abortMission = {
+    disableSerialization;
+
+    (uiNamespace getVariable ["CMN_voteDialog", displayNull]) closeDisplay 2;
+    waitUntil {isNull (uiNamespace getVariable ["CMN_voteDialog", displayNull])};
+
+    ((findDisplay 46) createDisplay (["RscDisplayInterrupt", "RscDisplayMPInterrupt"] select isMultiplayer)) closeDisplay 104;
 };
 
 // "Vote" button / double click: votes for the selected option

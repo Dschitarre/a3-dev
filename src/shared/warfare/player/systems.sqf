@@ -139,18 +139,6 @@ SC_fnc_cameraViewLoop = {
     };
 };
 
-SC_fnc_forceFPPLoop = {
-    waitUntil {
-        if ((alive player) && {cameraView == "EXTERNAL"}) then {
-            player switchCamera "INTERNAL";
-        } else {
-            waitUntil {alive player};
-        };
-
-        false
-    };
-};
-
 SC_fnc_map = {
     params ["_isOpened"];
 

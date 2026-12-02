@@ -12,10 +12,10 @@
 
 #define CMN_PARAM_SKIP_NIGHT class skipNight { title = "Skip Night"; values[] = {0, 1}; texts[] = {"Disabled", "Enabled"}; default = 0; };
 
-#define CMN_PARAM_THIRD_PERSON class thirdPerson { title = "Third Person"; values[] = {0, 1}; texts[] = {"Disabled", "Enabled"}; default = 1; };
+#define CMN_PARAM_THIRD_PERSON class thirdPerson { title = "Third Person"; values[] = {0, 1, 2}; texts[] = {"Disabled", "Enabled", "Only Vehicles"}; default = 1; };
 
 // read by CMN_fnc_isBlockedFriendlyFire (common\units.sqf): 0 no damage from team mates
-#define CMN_PARAM_FRIENDLY_FIRE class friendlyFire { title = "Friendly Fire"; values[] = {0, 1}; texts[] = {"Disabled", "Enabled"}; default = 1; };
+#define CMN_PARAM_FRIENDLY_FIRE class friendlyFire { title = "Friendly Fire"; values[] = {0, 1, 2}; texts[] = {"Disabled", "Enabled", "Only Vehicles"}; default = 1; };
 
 // seconds of a map vote (common\vote.sqf callers)
 #define CMN_PARAM_VOTE_TIME class voteTime { title = "Map vote time"; values[] = {15, 30, 45, 60, 90}; texts[] = {"15 seconds", "30 seconds", "45 seconds", "60 seconds", "90 seconds"}; default = 30; };

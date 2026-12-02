@@ -90,34 +90,31 @@ SC_fnc_onRespawn = {
     };
 };
 
-// The SPECTATE button (and its panel) appear in the middle of the fade in to the respawn map: after
-// the kill cam the killfeed fades in (KF_var_menuFadeInHalfAt); without it the vanilla respawn menu blacks out and in
-// (a3\functions_f\Respawn: respawn delay > 5 s: black out after 3 s, black in at 4 s for 1 s; > 2 s: after 0.5 s,
-// black in at 1.5 s), so the middle is 4.5 s / 2 s after the menu opened. The vanilla menu does that only while the
-// dead player is simulated: not after the base "Teleport" (SC_fnc_teleportToPlayZone disables the old unit's
-// simulation), which shows them at once, as does a menu opened again later (back from the spectator).
+// The SPECTATE button (and its panel) appear once the fade in to the respawn map is done: after the kill cam the
+// killfeed fades in (KF_var_menuFadeInEndAt); without it the vanilla respawn menu blacks out and in
+// (a3\functions_f\Respawn\fn_showRespawnMenu.sqf, respawn delay > 2 s) and opens the map together with its 1 s black
+// in, so 1 s after the map opened (this display opens with the map). The vanilla menu does that only while the dead
+// player is simulated: not after the base "Teleport" (SC_fnc_teleportToPlayZone disables the old unit's simulation),
+// which shows them at once, as does a menu opened again later (back from the spectator).
 SC_fnc_showRespawnMapButtonsDelayed = {
     params ["_display"];
 
     private _controls = [1000, 1600] apply {_display displayCtrl _x};
     private _deathTime = missionNamespace getVariable ["SC_var_deathTime", -1];
     private _firstMenu = (missionNamespace getVariable ["SC_var_respawnMenuDeath", -2]) != _deathTime;
-    private _killCamHalf = missionNamespace getVariable ["KF_var_menuFadeInHalfAt", -1];
+    private _killCamFadeInEnd = missionNamespace getVariable ["KF_var_menuFadeInEndAt", -1];
     // the conditions of the vanilla black out (a3\functions_f\Respawn, the menu's "open")
     private _vanillaBlackOut = (isNil {uiNamespace getVariable "BIS_RscRespawnControls_skipBlackOut"}) && {simulationEnabled player};
     SC_var_respawnMenuDeath = _deathTime;
 
     private _showAt = switch (true) do {
         case (!_firstMenu): {time};
-        case (_killCamHalf > _deathTime): {_killCamHalf};
-        case (_vanillaBlackOut && {playerRespawnTime > 5}): {time + 4.5};
-        case (_vanillaBlackOut && {playerRespawnTime > 2}): {time + 2};
+        case (_killCamFadeInEnd > _deathTime): {_killCamFadeInEnd};
+        case _vanillaBlackOut: {time + 1};
         default {time};
     };
 
-    if (time >= _showAt) exitWith {};
-
-    {_x ctrlShow false} forEach _controls;
+    // hidden since the display's onLoad
     waitUntil {time >= _showAt || {isNull _display}};
     {_x ctrlShow true} forEach _controls;
 };

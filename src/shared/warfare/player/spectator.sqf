@@ -159,7 +159,8 @@ SC_fnc_spectate = {
     private _spectatorDisplay = uiNamespace getVariable ["SC_var_spectatorDisplay", displayNull];
     _spectatorDisplay displayAddEventHandler ["KeyDown", {_this call SC_fnc_spectatorKeyDown}];
     [SC_var_nvGogglesEnabled] call SC_fnc_setSpectatorNightVision;
-    openMap false;
+    // the vanilla respawn menu opens the map forced (openMap [true, true]), which only [false, false] closes
+    openMap [false, false];
     private _oldDeathFeedState = KF_var_clientDeathFeedVisible;
     [false] call KF_fnc_EnableDeathFeed;
     private _combo = _spectatorDisplay displayCtrl 2100;
@@ -236,9 +237,10 @@ SC_fnc_spectate = {
     TDI_var_drawUnitsOnSpectator = false;
     [_oldDeathFeedState] call KF_fnc_EnableDeathFeed;
 
-    // back to the respawn menu (map, muted); not if the player respawned meanwhile ("RESPAWN HERE"), that muted him
+    // back to the respawn menu (map forced as the menu opens it, muted); not if the player respawned meanwhile
+    // ("RESPAWN HERE"), that muted him
     if !(alive player) then {
-        openMap true;
+        openMap [true, true];
         cutText ["", "PLAIN", 0, false, false];
         0 fadeSound 0;
     };

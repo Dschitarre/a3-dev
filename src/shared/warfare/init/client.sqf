@@ -70,7 +70,9 @@ SC_fnc_initClient = {
     ] call UI_fnc_showTextBlocks;
 
     // a client that was connected when the mission started can get here before the server init is done;
-    // the client variables below use variables published by the server. Meanwhile the map vote at the start, if any.
+    // the client variables below use variables published by the server. Meanwhile the map vote at the start, if any;
+    // it begins once a player's game is past its loading screen (CMN_var_isLoading).
+    call CMN_fnc_trackLoading;
     [] spawn SC_fnc_startMapVoteClient;
     waitUntil {!(isNil "SC_var_serverInitDone")};
 
@@ -159,15 +161,11 @@ SC_fnc_initClient = {
             (findDisplay 46) displayAddEventHandler ["KeyDown", {_this call SC_fnc_groupMenuMainKeyDown}];
             (findDisplay 46) displayAddEventHandler ["KeyUp", {_this call SC_fnc_groupMenuMainKeyUp}];
 
-            // param values: 0 = Disabled, 1 = Enabled
-            if ((("thirdPerson" call BIS_fnc_getParamValue) == 0) && ((difficultyOption "thirdPersonView") == 1)) then {
-                SC_var_forceFPPLoopScript = [] spawn SC_fnc_forceFPPLoop;
-                (findDisplay 46) displayAddEventHandler ["KeyDown", {params ["", "_key"]; if (_key in (actionKeys "personView")) then {true};}];
-                SC_var_viewSwitchable = false;
-            } else {
-                SC_var_viewSwitchable = (difficultyOption "thirdPersonView") == 1;
-                SC_var_lastView = if SC_var_viewSwitchable then {profileNamespace getVariable ["SC_var_lastView", "EXTERNAL"]} else {"INTERNAL"};
-            };
+            // thirdPerson param: 0 Disabled, 1 Enabled, 2 Only Vehicles (common\view.sqf); the free view (kept over
+            // respawns and in the profile, SC_fnc_cameraViewLoop) only when it is always allowed
+            SC_var_forceFPPLoopScript = ["thirdPerson" call BIS_fnc_getParamValue] call CMN_fnc_applyThirdPersonParam;
+            SC_var_viewSwitchable = CMN_var_thirdPersonMode == 1;
+            SC_var_lastView = if SC_var_viewSwitchable then {profileNamespace getVariable ["SC_var_lastView", "EXTERNAL"]} else {"INTERNAL"};
 
             if (("thermalVision" call BIS_fnc_getParamValue) == 0) then {
                 SC_var_disableThermalLoopScript = [] spawn SC_fnc_disableThermalLoop;

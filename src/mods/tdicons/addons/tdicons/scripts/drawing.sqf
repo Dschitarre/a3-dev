@@ -13,6 +13,7 @@
 TDI_var_vehicleCenters = createHashMap;
 TDI_var_vehicleSymbols = createHashMap;
 TDI_var_nameTargets = [];
+TDI_var_mergedVehicles = [];    // vehicles drawn as one icon in this pass (crew without own icons)
 TDI_var_textKeys = [];
 TDI_var_showAllText = false;
 
@@ -230,6 +231,10 @@ TDI_fnc_addVehicleIcon = {
     };
 
     if (_stage == 0 && {!_isUav}) exitWith {true};
+
+    // one icon for the whole vehicle: group members on board get one group marker at its centre (TDI_fnc_addGroupIcon)
+    TDI_var_mergedVehicles pushBackUnique _vehicle;
+
     if (_distance > _viewDis || {_sizeFactor * _zoom < TDI_var_minVehicleIconSize} || {!([_pos] call TDI_fnc_isOnScreen)}) exitWith {false};
     if(TDI_var_hideInvisible &&
         {!([_vehicle, "TDI_var_losUnitIcon", _vehicle, _isUav, _pos, _unit, _par, _uav, _isInUav,
@@ -260,8 +265,8 @@ TDI_fnc_addVehicleIcon = {
             _widthFactor,
             true,
             false,
-            // the symbol looks as big as a side icon of TDI_var_vehicleFarSize / TDI_var_vehicleSymbolSize its size
-            _symbolScale * TDI_var_vehicleSymbolSize / TDI_var_vehicleFarSize
+            // a symbol of _symbolScale times a side icon's size looks as big as it (as the size above takes it)
+            _symbolScale
         ];
 
         [_vehicle, _distance, _symbolScale * _sizeFactor, _isUav, _isEmpty, false] call TDI_fnc_addVehicleName;
@@ -429,23 +434,45 @@ TDI_fnc_gatherUnitIcons = {
 };
 
 // ---- group icons ----
-// A marker on every member of the own group and on their UAVs (alive, unconscious or dead).
+// A marker on every member of the own group and on their UAVs (alive, unconscious or dead). Members on board of a
+// vehicle drawn as one icon (TDI_var_mergedVehicles) share one marker at the vehicle's centre: the state of the best off
+// of them, yellow with the own unit on board, and no name (the vehicle icon has its own).
+
+// 0 alive, 1 unconscious, 2 dead
+TDI_fnc_groupMemberState = {
+    params ["_member"];
+
+    [[1, 0] select !([_member] call TDI_fnc_isUnconscious), 2] select !(alive _member)
+};
 
 TDI_fnc_addGroupIcon = {
-    params ["_target", "_context"];
-    _context params ["_unit", "_par", "_drawUnit", "", "", "", "_uav", "", "_isInUav", "", "_viewDis", "_camPos", "_camPosAsl"];
+    params ["_target", "_context", "_doneVehicles"];
+    _context params ["_unit", "_par", "_drawUnit", "", "_groupUnits", "", "_uav", "", "_isInUav", "", "_viewDis", "_camPos", "_camPosAsl"];
 
     if (!simulationEnabled _target) exitWith {};
 
     private _isUav = unitIsUAV _target;
+    private _vehicle = if (_isUav) then {objNull} else {objectParent _target};
+    private _merged = !(isNull _vehicle) && {_vehicle in TDI_var_mergedVehicles};
+
+    if (_merged && {_vehicle in _doneVehicles}) exitWith {};
+
+    if (_merged) then {
+        _doneVehicles pushBack _vehicle;
+    };
+
+    // the group members the marker stands for
+    private _members = if (_merged) then {(crew _vehicle) select {_x in _groupUnits}} else {[_target]};
 
     if (_isInUav && {_isUav} && {_target isEqualTo _uav}) exitWith {};
-    if (!_isInUav && {!_drawUnit} && {_target isEqualTo _unit}) exitWith {};
+    if (!_isInUav && {!_drawUnit} && {_members isEqualTo [_unit]}) exitWith {};
 
-    private _pos = if (_isUav) then {
-        _target modelToWorldVisual [0, 0, 0]
-    } else {
-        _target modelToWorldVisual (((_target selectionPosition "head") vectorAdd (_target selectionPosition "pelvis")) vectorMultiply 0.5)
+    private _pos = switch (true) do {
+        case _merged: {_vehicle modelToWorldVisual ([_vehicle] call TDI_fnc_vehicleCenter)};
+        case _isUav: {_target modelToWorldVisual [0, 0, 0]};
+        default {
+            _target modelToWorldVisual (((_target selectionPosition "head") vectorAdd (_target selectionPosition "pelvis")) vectorMultiply 0.5)
+        };
     };
 
     private _distance = _camPos distance _pos;
@@ -453,37 +480,37 @@ TDI_fnc_addGroupIcon = {
     if (TDI_var_groupUnitsLimitedDistance && {_distance > _viewDis}) exitWith {};
     if (!([_pos] call TDI_fnc_isOnScreen)) exitWith {};
 
-    private _first = if (_isUav) then {_target} else {objectParent _target};
+    private _first = if (_isUav) then {_target} else {_vehicle};
 
     if(TDI_var_hideInvisibleGroupMembers &&
         {!([_target, "TDI_var_losGroupIcon", _first, false, _pos, _unit, _par, _uav, _isInUav,
         _camPosAsl] call TDI_fnc_hasLineOfSight)}) exitWith {};
 
-    private _icon = if (alive _target) then {
-        if ([_target] call TDI_fnc_isUnconscious) then {
-            "\A3\ui_f\data\IGUI\Cfg\Revive\overlayIconsGroup\r100_ca.paa"
-        } else {
-            "\A3\ui_f\data\IGUI\Cfg\Cursors\select_ca.paa"
-        }
-    } else {
+    private _state = selectMin (_members apply {[_x] call TDI_fnc_groupMemberState});
+    private _icon = [
+        "\A3\ui_f\data\IGUI\Cfg\Cursors\select_ca.paa",
+        "\A3\ui_f\data\IGUI\Cfg\Revive\overlayIconsGroup\r100_ca.paa",
         "\A3\ui_f\data\IGUI\Cfg\Revive\overlayIconsGroup\d75_ca.paa"
-    };
+    ] select _state;
 
     // the own unit (or the own UAV seen from outside) is yellow
-    private _isOwn = if (_isUav) then {!_isInUav && {_target isEqualTo _uav}} else {_target isEqualTo _unit};
+    private _isOwn = if (_isUav) then {!_isInUav && {_target isEqualTo _uav}} else {_unit in _members};
     private _color = [TDI_var_colorWhite, TDI_var_colorYellow] select _isOwn;
-    private _groupName = if (_target in TDI_var_nameTargets) then {""} else {
-        if (_isUav) then {[_target] call TDI_fnc_uavName} else {[_target] call TDI_fnc_unitName}
+    private _groupName = switch (true) do {
+        case _merged: {""};
+        case (_target in TDI_var_nameTargets): {""};
+        case _isUav: {[_target] call TDI_fnc_uavName};
+        default {[_target] call TDI_fnc_unitName};
     };
 
     // all markers look the same size: the revive / dead symbols fill less of their texture than the hexagon
     // (TDI_var_groupOverlayScale); they shrink slowly with the distance so they stay visible far away
-    private _baseSize = TDI_var_groupIconSize * ([TDI_var_groupOverlayScale, 1] select (alive _target && {!([_target] call TDI_fnc_isUnconscious)}));
+    private _baseSize = TDI_var_groupIconSize * ([1, TDI_var_groupOverlayScale] select (_state > 0));
 
     TDI_var_preDrawArray pushBack [
         _distance,
-        1,
-        _target,
+        [1, 5] select _merged,
+        [_target, _vehicle] select _merged,
         [_icon, _color],
         _baseSize / sqrt sqrt _distance,
         true,
@@ -502,9 +529,12 @@ TDI_fnc_addGroupIcon = {
 TDI_fnc_gatherGroupIcons = {
     params ["_unit", "_par", "_drawUnit", "_group", "_groupUnits", "_side", "_uav", "_hasUav", "_isInUav", "_groupUnitsUavs"];
 
+    // vehicles drawn as one icon that already have their group marker
+    private _doneVehicles = [];
+
     {
         call TDI_fnc_yieldIfBudgetUsed;
-        [_x, _this] call TDI_fnc_addGroupIcon;
+        [_x, _this, _doneVehicles] call TDI_fnc_addGroupIcon;
     } forEach (_groupUnits + _groupUnitsUavs);
 };
 
@@ -519,8 +549,8 @@ TDI_fnc_gatherGroupIcons = {
 // draws its text as a second drawIcon3D without a texture at the same place and size (white with the icon's alpha;
 // [] for every other icon: one drawIcon3D, the text in the icon's colour as before - e.g. coloured sector icons).
 // Holding a Windows key enlarges every icon to at least the size from which its text is drawn (text floor);
-// forcedSizeScale: the size of this icon that looks as big as a unit icon of size 1 (far vehicle symbols, whose
-// textures have a wide transparent margin), so it grows to the same visible size.
+// forcedSizeScale: the size of this icon that looks as big as a unit icon of size 1 (far vehicle symbols: their
+// per-picture scale), so it grows to the same visible size.
 TDI_fnc_prepareDrawEntry = {
     params [
         "_distance",
@@ -594,6 +624,7 @@ TDI_fnc_updateDrawArrayLoop = {
         if (!isGameFocused) then {TDI_var_textKeys=[];TDI_var_showAllText=false};
         call TDI_fnc_installTextKeys;
         TDI_var_nameTargets = [];
+        TDI_var_mergedVehicles = [];
         TDI_var_sliceStart = diag_tickTime;
 
         call TDI_fnc_updateUnitBuckets;

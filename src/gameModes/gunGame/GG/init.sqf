@@ -206,7 +206,7 @@ GG_fnc_initClient = {
     E_var_suspendCondition = {!simulationEnabled (call E_fnc_listenerUnit)};
 
     call CMN_fnc_showLoadingScreen;
-    call CMN_fnc_trackPreload;
+    call CMN_fnc_trackLoading;
 
     waitUntil {!isNull player && {!isNil "GG_var_serverInitDone"}};
     [player, profileName] remoteExecCall ["GG_fnc_initPlayer", 2];
@@ -255,8 +255,8 @@ GG_fnc_setupPlayer = {
         [_isOpened, "GG_var_playZone", GG_var_mapScaleFactor, GG_var_maxZoneSize] call CMN_fnc_mapZoom;
     }];
 
-    // thirdPerson: 0 Disabled, 1 Enabled
-    [("thirdPerson" call BIS_fnc_getParamValue) == 1] call CMN_fnc_initCameraView;
+    // thirdPerson: 0 Disabled, 1 Enabled, 2 Only Vehicles
+    ["thirdPerson" call BIS_fnc_getParamValue] call CMN_fnc_initCameraView;
 
     call GG_fnc_refreshLeaderBoardClient;
     call GG_fnc_refreshNextWeapon;

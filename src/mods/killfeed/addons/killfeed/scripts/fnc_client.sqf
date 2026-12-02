@@ -686,6 +686,10 @@ KF_fnc_runDeathFeed = {
 
     KF_var_killCamBlack = false;
 
+    // the map of the vanilla respawn menu (templates MenuPosition / MenuInventory) is the death screen of a mission
+    // that has it: the black ends as it opens, fading in together with it; the mission handles the sound there
+    private _fnc_respawnMenuShown = {missionNamespace getVariable ["BIS_RscRespawnControlsMap_shown", false]};
+
     // only for a death report, not for trade kill lines alone
     if (
     KF_var_deathTransition && {KF_var_deathFeedParts isNotEqualTo []} && {!(call KF_fnc_playerHasRespawned)} &&
@@ -698,15 +702,18 @@ KF_fnc_runDeathFeed = {
             case _black: {
                 _layer cutText ["", "BLACK FADED", 999999, true];
             };
-            case (!visibleMap): {
+            case (!visibleMap && {!(call _fnc_respawnMenuShown)}): {
                 _layer cutText ["", "BLACK OUT", 1, true];
             };
         };
 
         1 fadeSound 0;
-        waitUntil {(call KF_fnc_playerHasRespawned) || {call KF_fnc_isSpectating}};
+        waitUntil {(call KF_fnc_playerHasRespawned) || {call KF_fnc_isSpectating} || {call _fnc_respawnMenuShown}};
         _layer cutText ["", "BLACK IN", 1, true];
-        1 fadeSound _soundVolume;
+
+        if ((call KF_fnc_playerHasRespawned) || {call KF_fnc_isSpectating}) then {
+            1 fadeSound _soundVolume;
+        };
     } else {
 
         // no transition (respawned or spectating meanwhile): the kill cam's black goes

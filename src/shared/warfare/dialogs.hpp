@@ -507,8 +507,8 @@ class statisticsDialog {
 // (remaining height) and the Spawn button row below the body
 
 // tab PINDEX (idc 1620 + PINDEX) of the vehicle kinds; text, visibility and the chosen one set by
-// SC_fnc_setupVehicleSpawnTabs (up to 5 kinds)
-#define SC_VEHICLE_TAB_W ((23 - 4 * UI_GAP) / 5)
+// SC_fnc_setupVehicleSpawnTabs (up to 6 kinds)
+#define SC_VEHICLE_TAB_W ((23 - 5 * UI_GAP) / 6)
 
 #define SC_VEHICLE_TAB(PINDEX) \
     class SC_VehicleTab##PINDEX: SC_SettingsTab { \
@@ -552,6 +552,7 @@ class vehicleSpawnDialog {
         SC_VEHICLE_TAB(2)
         SC_VEHICLE_TAB(3)
         SC_VEHICLE_TAB(4)
+        SC_VEHICLE_TAB(5)
         class SC_Table: SC_ControlsTable {
             idc = 1500;
             x = UI_X(8.5);
@@ -904,7 +905,8 @@ class respawnMapDisplay {
     idd = 5000;
     movingEnable = 0;
     enableSimulation = 1;
-    onLoad = "uiNamespace setVariable [""SC_var_respawnMapDisplay"", _this select 0]";
+    // the controls start hidden, SC_fnc_showRespawnMapButtonsDelayed shows them
+    onLoad = "uiNamespace setVariable [""SC_var_respawnMapDisplay"", _this select 0]; {((_this select 0) displayCtrl _x) ctrlShow false} forEach [1000, 1600];";
 
     class Controls {
         class SC_Panel: SC_RespawnStylePanel {

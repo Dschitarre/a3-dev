@@ -114,15 +114,14 @@ SC_fnc_mapPlace = {
 
 /*
     Server, scheduled, before the map is set up (the clients wait on their loading screen, SC_fnc_startMapVoteClient):
-    once a player has joined, the players vote for the map of the round. Returns its param value.
+    once a player's game is past its loading screen (CMN_fnc_trackLoading), the players vote for the map of the
+    round. Returns its param value.
 */
 SC_fnc_runStartMapVote = {
     waitUntil {
-        sleep 1;
-        (allPlayers findIf {!(_x isKindOf "HeadlessClient_F")}) != -1
+        sleep 0.5;
+        call CMN_fnc_anyPlayerLoaded
     };
-
-    sleep 5;
 
     private _options = call SC_fnc_mapVoteOptions;
     private _places = _options apply {[_x select 0] call SC_fnc_mapPlace};

@@ -92,17 +92,18 @@ SC_fnc_updateVehicleSpawnDialog = {
 
 // ---- vehicle kinds (tabs of the vehicle spawn dialog) ----
 
-SC_var_vehicleSpawnKinds = ["Boats", "Cars", "Armor", "Helicopters", "Planes"];
+SC_var_vehicleSpawnKinds = ["Vehicles", "Armored", "Helicopters", "Planes", "Drones", "Boats"];
 
 SC_fnc_vehicleSpawnKind = {
     params ["_type"];
 
     switch (true) do {
+        case ((getNumber (configFile >> "CfgVehicles" >> _type >> "isUav")) == 1): {"Drones"};
         case (_type isKindOf "Ship"): {"Boats"};
         case (_type isKindOf "Plane"): {"Planes"};
         case (_type isKindOf "Helicopter"): {"Helicopters"};
-        case (_type isKindOf "Tank" || {_type isKindOf "Wheeled_APC_F"}): {"Armor"};
-        default {"Cars"};
+        case (_type isKindOf "Tank" || {_type isKindOf "Wheeled_APC_F"}): {"Armored"};
+        default {"Vehicles"};
     }
 };
 
@@ -121,7 +122,7 @@ SC_fnc_setupVehicleSpawnTabs = {
         };
     } forEach SC_var_vehicleSpawnKinds;
 
-    for "_i" from 0 to 4 do {
+    for "_i" from 0 to ((count SC_var_vehicleSpawnKinds) - 1) do {
         private _tab = _dialog displayCtrl (1620 + _i);
         private _entry = SC_var_vehicleSpawnTabs param [_i, []];
 
@@ -129,6 +130,14 @@ SC_fnc_setupVehicleSpawnTabs = {
 
         if (_entry isNotEqualTo []) then {
             _tab ctrlSetText (_entry select 0);
+
+            // a name wider than the tab gets a smaller font
+            private _maxWidth = 0.92 * ((ctrlPosition _tab) select 2);
+            private _textWidth = ctrlTextWidth _tab;
+
+            if (_textWidth > _maxWidth) then {
+                _tab ctrlSetFontHeight ((ctrlFontHeight _tab) * _maxWidth / _textWidth);
+            };
         };
     };
 
@@ -143,7 +152,7 @@ SC_fnc_showVehicleSpawnTab = {
 
     if (isNull _dialog || {_index >= count SC_var_vehicleSpawnTabs}) exitWith {};
 
-    for "_i" from 0 to 4 do {
+    for "_i" from 0 to ((count SC_var_vehicleSpawnKinds) - 1) do {
         (_dialog displayCtrl (1620 + _i)) ctrlSetBackgroundColor ([[0, 0, 0, 0.4], ["accent"] call UI_fnc_color] select (_i == _index));
     };
 
@@ -217,7 +226,7 @@ SC_fnc_setupVehicleSpawnDialog = {
 
         }];
 
-        // one tab per vehicle kind of this place (boats first)
+        // one tab per vehicle kind of this place, in the order of SC_var_vehicleSpawnKinds
         [_equipmentDialog, _vehicles] call SC_fnc_setupVehicleSpawnTabs;
 
         // status line (cooldown), vehicle line and row states, updated while the dialog is open

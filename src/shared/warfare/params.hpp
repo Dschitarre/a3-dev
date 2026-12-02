@@ -1,9 +1,4 @@
-class thirdPerson {
-    title = "Third Person";
-    values[] = {0, 1};
-    texts[] = {"Disabled", "Enabled"};
-    default = 1;
-};
+CMN_PARAM_THIRD_PERSON
 CMN_PARAM_KILL_CAM
 CMN_PARAM_VOTE_TIME
 CMN_PARAM_FRIENDLY_FIRE

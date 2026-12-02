@@ -334,10 +334,8 @@ BR_var_clientServerVars = [
 ];
 
 /*
-    Scheduled (initPlayerLocal.sqf): freeze the player until the server has taken the unit over, then set it up.
-    CMN_var_isLoading only exists while (or after) a preload ran after CMN_fnc_trackPreload: a joining client usually
-    finished its preload before the main display - and with it the handlers - exists, and the parked unit gives no
-    reason for a new one. So an unset flag means "loaded" (requiring it kept joining players at "Loading" for good).
+    Scheduled (initPlayerLocal.sqf): freeze the player until the server has taken the unit over and the game's loading
+    screen is gone (CMN_var_isLoading, CMN_fnc_trackLoading), then set it up.
 */
 BR_fnc_initClient = {
     // the mods' groups are BR's squads (their scripts are loaded before BR_fnc_initClient)
@@ -350,7 +348,7 @@ BR_fnc_initClient = {
     setPlayerRespawnTime BR_var_noRespawnTime;
 
     call CMN_fnc_showLoadingScreen;
-    call CMN_fnc_trackPreload;
+    call CMN_fnc_trackLoading;
 
     private _waitStart = diag_tickTime;
     private _lastLog = diag_tickTime;
@@ -427,8 +425,8 @@ BR_fnc_setupPlayer = {
     call BR_fnc_initGroupsClient;
     call BR_fnc_initKillfeedColors;
 
-    // thirdPerson: 0 Disabled, 1 Enabled
-    [("thirdPerson" call BIS_fnc_getParamValue) == 1] call CMN_fnc_initCameraView;
+    // thirdPerson: 0 Disabled, 1 Enabled, 2 Only Vehicles
+    ["thirdPerson" call BIS_fnc_getParamValue] call CMN_fnc_initCameraView;
 
     // the GPS in the right panel, open from the start (BR\mapDraw.sqf)
     call BR_fnc_showGpsRight;

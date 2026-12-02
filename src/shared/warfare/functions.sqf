@@ -10,6 +10,7 @@ isNil {
             "common\world.sqf",
             "common\units.sqf",
             "common\vote.sqf",
+            "common\view.sqf",
             "vaOverride\vaOverride.sqf",
             "vaOverride\limits.sqf",
             "vaOverride\selection.sqf",

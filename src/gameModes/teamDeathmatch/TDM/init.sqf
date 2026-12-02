@@ -324,7 +324,7 @@ DM_fnc_initClient = {
     call CMN_fnc_showLoadingScreen;
     call VA_fnc_init;       // arsenal template whitelist (vaOverride\vaOverride.sqf)
     [player, false] call ADG_fnc_allowDamage;
-    call CMN_fnc_trackPreload;
+    call CMN_fnc_trackLoading;
 
     waitUntil {!isNull player && {!isNil "DM_var_serverInitDone"}};
     [player, profileName, _takenOverState] remoteExec ["DM_fnc_initPlayerServer", 2];
@@ -374,8 +374,8 @@ DM_fnc_setupPlayer = {
         [] spawn DM_fnc_createFullArsenal;
     };
 
-    // thirdPerson: 0 Disabled, 1 Enabled
-    [("thirdPerson" call BIS_fnc_getParamValue) == 1] call CMN_fnc_initCameraView;
+    // thirdPerson: 0 Disabled, 1 Enabled, 2 Only Vehicles
+    ["thirdPerson" call BIS_fnc_getParamValue] call CMN_fnc_initCameraView;
 
     [] spawn DM_fnc_startPlayer;
 };

@@ -59,7 +59,7 @@ GG_fnc_voteMap = {
 GG_fnc_runStartMapVote = {
     waitUntil {
         sleep 1;
-        (allPlayers findIf {!(_x isKindOf "HeadlessClient_F") && {!(_x getVariable ["CMN_var_isLoading", true])}}) != -1
+        call CMN_fnc_anyPlayerLoaded
     };
 
     // voteTime param; it runs the whole time (players still loading vote too)

@@ -20,7 +20,7 @@ if (isNil "KF_var_killCamOnRoundEnd") then {KF_var_killCamOnRoundEnd = false;}; 
 if (isNil "KF_var_killCamSkipKey") then {KF_var_killCamSkipKey = 57;};               // DIK code (Space)
 // the end of the kill cam after a death, always through black (never a cut to the own body): "black" stays black for
 // the death transition (KF_var_deathTransition) of the game mode; "body" fades in at the own body, after
-// KF_var_killCamBodyTime to black again and in with the respawn menu (SC)
+// KF_var_killCamBodyTime to black again and in with the respawn menu; "menu" fades in with the respawn menu at once (SC)
 if (isNil "KF_var_killCamOutro") then {KF_var_killCamOutro = "black";};
 
 // hooks of the game modes (code run on the client)
@@ -854,24 +854,26 @@ KF_fnc_killCamWait = {
 
 // Scheduled: out of the kill cam through black (never a cut to the own body), the camera off in the black, then
 // KF_var_killCamOutro: "black" hands the black to the death transition of the game mode, "body" fades in at the own body
-// and through black again to the respawn menu; going unconscious (AIS) fades in to the unconscious view. Then the held
+// and through black again to the respawn menu, "menu" fades in with the respawn menu; going unconscious (AIS) fades in to the unconscious view. Then the held
 // respawn menu opens and the game mode goes on.
 KF_fnc_killCamFinish = {
     // from here on a death no longer holds the respawn menu (KF_fnc_killCamEntityKilled)
     KF_var_killCam set ["finishing", true];
 
     private _camera = KF_var_killCam getOrDefault ["camera", objNull];
+    // the camera is destroyed below: whether it ran decides the fades after that
+    private _hadCamera = !(isNull _camera);
     private _dead = !(alive player);
     private _handOver = _dead && {KF_var_killCamOutro == "black"} && {KF_var_deathTransition} && {KF_var_deathFeedParts isNotEqualTo []};
     private _layer = (["KF_killCamOutro", "KF_deathTransition"] select _handOver) call BIS_fnc_rscLayer;
 
-    if (!isNull _camera) then {
+    if _hadCamera then {
         _layer cutText ["", "BLACK OUT", KF_var_killCamOutroFade, true];
         [KF_var_killCamOutroFade] call KF_fnc_killCamWait;
     };
 
     isNil {
-        if (!isNull _camera) then {
+        if _hadCamera then {
             removeMissionEventHandler ["Draw3D", KF_var_killCam get "drawHandler"];
             _camera cameraEffect ["terminate", "back"];
             camDestroy _camera;
@@ -879,14 +881,14 @@ KF_fnc_killCamFinish = {
         };
     };
 
-    if (!isNull _camera && {_dead} && {KF_var_killCamOutro == "body"}) then {
+    if (_hadCamera && {_dead} && {KF_var_killCamOutro == "body"}) then {
         _layer cutText ["", "BLACK IN", KF_var_killCamOutroFade, true];
         [KF_var_killCamOutroFade + KF_var_killCamBodyTime] call KF_fnc_killCamWait;
         _layer cutText ["", "BLACK OUT", KF_var_killCamOutroFade, true];
         [KF_var_killCamOutroFade] call KF_fnc_killCamWait;
     };
 
-    KF_var_killCamBlack = _handOver && {!isNull _camera};
+    KF_var_killCamBlack = _handOver && _hadCamera;
 
     call KF_fnc_killCamOpenRespawnMenu;
 
@@ -903,13 +905,19 @@ KF_fnc_killCamFinish = {
     _display displayRemoveEventHandler ["KeyDown", _keyDownHandler];
     _display displayRemoveEventHandler ["KeyUp", _keyUpHandler];
 
+    // back in with what follows (respawn menu, unconscious view), after a moment for it to appear; game modes show
+    // their respawn menu controls once this fade in is done (KF_var_menuFadeInEndAt, time; set before the kill cam
+    // counts as done)
+    private _fadeIn = _hadCamera && {!_handOver};
+
+    if _fadeIn then {
+        KF_var_menuFadeInEndAt = time + 0.2 + KF_var_killCamOutroFade;
+    };
+
     KF_var_killCamActive = false;
     [missionNamespace, "KF_killCamDone", [KF_var_killCam get "shown"]] call BIS_fnc_callScriptedEventHandler;
 
-    // back in with what follows (respawn menu, unconscious view), after a moment for it to appear; game modes show
-    // their respawn menu controls from the middle of this fade in (KF_var_menuFadeInHalfAt, time)
-    if (!isNull _camera && {!_handOver}) then {
-        KF_var_menuFadeInHalfAt = time + 0.2 + KF_var_killCamOutroFade / 2;
+    if _fadeIn then {
         sleep 0.2;
         _layer cutText ["", "BLACK IN", KF_var_killCamOutroFade, true];
     };
